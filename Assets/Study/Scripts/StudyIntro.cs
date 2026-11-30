@@ -7,7 +7,7 @@ public class StudyIntro : MonoBehaviour {
  public float FoldAngle=>hinge?hinge.localEulerAngles.z:0;
  public void Initialize(StudyGame g){
   game=g;root=new GameObject("Homework note / held sheet").transform;root.SetParent(g.eye.transform,false);
-  front=new Material(Shader.Find("Standard"));front.mainTexture=Resources.Load<Texture2D>("HomeworkNote");front.color=Color.white;front.SetFloat("_Glossiness",.035f);front.EnableKeyword("_EMISSION");front.SetColor("_EmissionColor",new Color(.14f,.135f,.12f));front.SetTexture("_EmissionMap",front.mainTexture);
+  front=new Material(Shader.Find("Standard"));front.mainTexture=StudySymbols.DrawingNote();front.color=Color.white;front.SetFloat("_Glossiness",.035f);front.EnableKeyword("_EMISSION");front.SetColor("_EmissionColor",new Color(.14f,.135f,.12f));front.SetTexture("_EmissionMap",front.mainTexture);
   back=new Material(Shader.Find("Standard"));back.color=new Color(.74f,.70f,.60f);back.SetFloat("_Glossiness",.035f);
   Sheet(root,-.23f,0,0,.5f);hinge=new GameObject("Fold / center crease").transform;hinge.SetParent(root,false);hinge.localPosition=Vector3.up*.0015f;Sheet(hinge,0,.23f,.5f,1);
   foreach(var t in root.GetComponentsInChildren<Transform>())t.gameObject.layer=9;
@@ -21,7 +21,7 @@ public class StudyIntro : MonoBehaviour {
   mesh.subMeshCount=2;mesh.SetTriangles(new[]{0,2,1,1,2,3},0);mesh.SetTriangles(new[]{4,5,6,5,7,6},1);mesh.RecalculateNormals();mesh.RecalculateBounds();
   var o=new GameObject("Paper",typeof(MeshFilter),typeof(MeshRenderer));o.transform.SetParent(parent,false);o.GetComponent<MeshFilter>().sharedMesh=mesh;o.GetComponent<Renderer>().sharedMaterials=new[]{front,back};
  }
- public void Present(){root.gameObject.SetActive(true);game.board.gameObject.SetActive(false);root.localPosition=new Vector3(0,.035f,.76f);root.localRotation=Quaternion.Euler(-83,0,1.2f);}
+ public void Present(){hinge.localRotation=Quaternion.identity;root.gameObject.SetActive(true);game.board.gameObject.SetActive(false);root.localPosition=new Vector3(0,.035f,.76f);root.localRotation=Quaternion.Euler(-83,0,1.2f);}
  public void Animate(float seconds){
   float fold=Mathf.SmoothStep(0,1,Mathf.Clamp01((seconds-.3f)/1.35f));hinge.localRotation=Quaternion.Euler(0,0,178*fold);
   float pocket=Mathf.SmoothStep(0,1,Mathf.Clamp01((seconds-1.8f)/.9f));root.localPosition=new Vector3(0,.035f,.76f)+new Vector3(-.23f,-.85f,-.15f)*pocket;root.localRotation=Quaternion.Euler(-83+25*pocket,0,1.2f-24*pocket);

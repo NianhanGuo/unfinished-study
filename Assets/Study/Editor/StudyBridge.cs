@@ -11,16 +11,36 @@ using System.IO;
   string cmd=File.ReadAllText("StudyCommand.txt").Trim();File.Delete("StudyCommand.txt");
   try{
    if(cmd=="stop")EditorApplication.isPlaying=false;
+   if(cmd=="characterrefineqa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("CharacterRefineQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
    if(cmd=="refresh"){AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);}
+   if(cmd=="classmateqa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("ClassmateQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
+   if(cmd=="designpolishqa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("DesignPolishQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
+   if(cmd=="interfaceqa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("InterfaceQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
+   if(cmd=="roomqa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("RoomQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
+   if(cmd=="creatureqa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("CreatureQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
+   if(cmd=="neckmaterial"){var m=AssetDatabase.LoadAssetAtPath<Material>("Assets/Study/Resources/ProfessorRefined/NeckSkin.mat");m.mainTexture=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Study/ArtProfessorCreature/Neck_Albedo.png");EditorUtility.SetDirty(m);AssetDatabase.SaveAssets();}
+   if(cmd=="creatureassets")ProfessorCreatureBuilder.Build();
+   if(cmd=="classmateassets")ClassmateAssetBuilder.Build();
+   if(cmd=="plasterassets")StudyPlasterBuilder.Build();
+   if(cmd=="plasterqa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("PlasterQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
+   if(cmd=="playtestqa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("PlaytestQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
    if(cmd=="rebuild")StudioBuilder.Create();
    if(cmd=="hands")StudioRealism.RefreshHands();
    if(cmd=="build")StudioBuilder.BuildMac();
+   if(cmd=="buildreleaseweb")StudyReleaseBuilder.BuildWeb();
+   if(cmd=="buildreleasemac")StudyReleaseBuilder.BuildMac();
+   if(cmd=="designlibrary")DesignLibraryBuilder.Build();
+   if(cmd=="horrorart")StudyHorrorArtBuilder.Build();
+   if(cmd=="horrorartqa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("HorrorArtQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
+   if(cmd=="jumpscareqa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("JumpscareQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
    if(cmd=="professorassets")ProfessorAssetBuilder.Build();
    if(cmd=="workshopassets")WorkshopAssetBuilder.Build();
    if(cmd=="capture")Capture();
    if(cmd=="anatomy")StudyAnatomyPreview.Capture();
    if(cmd=="menuqa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("MenuQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
+   if(cmd=="designaudioqa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("DesignAudioQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
    if(cmd=="designqa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("DesignQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
+   if(cmd=="designrender"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("DesignRender.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
    if(cmd=="play"){EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
    if(cmd=="regression"){EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("StudyRegression.request","run");EditorApplication.isPlaying=true;}
    if(cmd=="qa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("StudyQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}

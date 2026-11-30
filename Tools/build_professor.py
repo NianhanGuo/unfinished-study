@@ -1,5 +1,6 @@
 """Reference-led professor asset. Blender 5.x background build, no user's scene edits.
-Reference: References/Max-Planck-1933-reference.jpg; see References/README.md.
+Approved 2026-11-28 references: DaveStone's Christopher Lloyd portrait (age planes),
+Alan Searle's Head Study (jaw/neck folds). Preserve the fictional professor identity.
 Coordinates are authored as X right, Y back, Z up; exported to Unity X,Y,Z=(x,z,-y).
 """
 import bpy, math, json, random, os
@@ -15,8 +16,8 @@ def material(name,c,rough,metal=0):
  bs=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED');bs.inputs['Base Color'].default_value=(*c,1);bs.inputs['Roughness'].default_value=rough;bs.inputs['Metallic'].default_value=metal
  mats[name]=m;return m
 skin=material('Skin',(.43,.295,.215),.56);lips=material('Lips',(.37,.235,.185),.67);crease=material('Crease',(.075,.033,.028),.76)
-earSkin=material('SkinDetail',(.233,.155,.106),.78)
-white=material('Sclera',(.59,.55,.46),.25);iris=material('Iris',(.08,.10,.09),.3);pupil=material('Pupil',(.012,.013,.012),.2)
+earSkin=material('SkinDetail',(.43,.39,.34),.67)
+white=material('Sclera',(.38,.36,.30),.38);iris=material('Iris',(.08,.10,.09),.3);pupil=material('Pupil',(.012,.013,.012),.2)
 frame=material('Bronze',(.20,.16,.095),.31,.82);hair=material('Hair',(.026,.030,.029),.87)
 wool=material('Wool',(.048,.055,.059),.83);shirt=material('Cotton',(.61,.56,.44),.76);tie=material('Tie',(.105,.035,.026),.54);seam=material('Seam',(.019,.023,.024),.88)
 def mesh(name,V,F,mat,uv=None):
@@ -46,7 +47,7 @@ def panel(name,pts,mat,thickness=.009,bevel=.005):
  o=mesh(name,pts,[tuple(range(len(pts)))],mat);s=o.modifiers.new('Tailored thickness','SOLIDIFY');s.thickness=thickness;b=o.modifiers.new('Rolled edge','BEVEL');b.width=bevel;b.segments=3;return o
 def bell(x,c,w):return math.exp(-((x-c)/w)**2)
 # Head profile explicitly defines jaw angle, cheekbone breadth, temporal hollow and cranial vault.
-profile=[(-.345,.018,.035),(-.32,.085,.115),(-.285,.135,.15),(-.23,.178,.16),(-.15,.192,.167),(-.065,.20,.18),(.02,.218,.186),(.10,.207,.20),(.17,.210,.211),(.25,.221,.218),(.32,.217,.218),(.385,.183,.18),(.425,.135,.13),(.447,.06,.057),(.455,.002,.002)]
+profile=[(-.345,.018,.035),(-.32,.073,.097),(-.285,.122,.137),(-.23,.171,.157),(-.15,.194,.165),(-.065,.198,.176),(.02,.222,.184),(.10,.202,.198),(.17,.203,.210),(.25,.207,.209),(.32,.192,.195),(.385,.151,.156),(.425,.101,.106),(.447,.044,.048),(.455,.002,.002)]
 def dims(z):
  for i in range(len(profile)-1):
   z0,w0,d0=profile[i];z1,w1,d1=profile[i+1]
@@ -61,24 +62,36 @@ def dims(z):
 # Small-scale aging follows anatomy rather than uniform random displacement.
 def sculpt(x,z):
  d=.020*bell(x,0,.15)*bell(z,.24,.2)
- d+=.068*bell(x,0,.033)*bell(z,-.005,.105) # nasal bridge
- d+=.068*bell(x,0,.040)*bell(z,-.105,.031) # bulb/columella
- d+=.046*(bell(x,-.043,.021)+bell(x,.043,.021))*bell(z,-.115,.021)
+ d+=.058*bell(x,0,.030)*bell(z,-.005,.115) # nasal bridge
+ d+=.078*bell(x,0,.033)*bell(z,-.110,.029) # descending rounded cartilage tip
+ d+=.042*(bell(x,-.037,.018)+bell(x,.037,.018))*bell(z,-.119,.024)
+ d-=.008*(bell(x,-.056,.006)+bell(x,.056,.006))*bell(z,-.125,.025) # alar grooves
+ d+=.009*(bell(x,-.014,.008)+bell(x,.014,.008))*bell(z,-.168,.021) # philtral columns
  d+=.028*bell(x,0,.105)*bell(z,-.19,.058) # muzzle
  d+=.046*bell(x,0,.087)*bell(z,-.28,.038) # chin pad
  d-=.013*bell(x,0,.066)*bell(z,-.247,.012) # underlip
  for side in [-1,1]:
   xx=x*side
-  d-=.023*bell(xx,.097,.062)*bell(z,.052,.054) # orbit
-  d+=.024*bell(xx,.098,.064)*bell(z,.119-.09*(xx-.09),.020) # brow arch
-  d+=.022*bell(xx,.15,.042)*bell(z,-.025,.047) # zygoma
-  d-=.024*bell(xx,.151,.040)*bell(z,-.125,.06) # buccal hollow
-  d+=.011*bell(xx,.11,.058)*bell(z,-.012,.020) # eye bag
+  d-=.030*bell(xx,.097,.062)*bell(z,.052,.054) # recessed bony orbit
+  d+=.035*bell(xx,.098,.064)*bell(z,.110-.09*(xx-.09),.030) # brow fat over bone
+  d-=.014*bell(xx,.183,.030)*bell(z,.105,.064) # temporal hollow
+  d+=.029*bell(xx,.15,.042)*bell(z,-.025,.047) # zygoma
+  d-=.030*bell(xx,.151,.040)*bell(z,-.125,.06) # buccal hollow
+  d+=.012*bell(xx,.11,.058)*bell(z,-.016,.024) # sagging infraorbital pad
+  d+=.019*bell(xx,.151,.032)*bell(z,-.229,.040) # soft jowl behind jaw notch
+  d-=.009*bell(xx,.107,.019)*bell(z,-.261,.027)
   fold=.052+max(0,-z-.115)*.48
-  d-=.012*bell(xx,fold,.008)*bell(z,-.175,.065)
+  d-=.016*bell(xx,fold,.010)*bell(z,-.175,.065)
+  d+=.008*bell(xx,fold+.016,.014)*bell(z,-.175,.066) # crease has a lip, not an engraved line
+  d-=.007*bell(xx,.082+max(0,-z-.205)*.40,.006)*bell(z,-.243,.038) # marionette fold
+  for k in range(3):
+   d-=.0032*bell(z,.035+(xx-.145)*(k-1)*.42,.0035)*bell(xx,.172,.032)
   for k in range(2):d-=.004*bell(xx,.102,.056)*bell(z,-.025-k*.013+.11*(xx-.10),.003)
  # Fine forehead furrows and glabella, shallow so light does the work.
- for k in range(3):d-=.0026*bell(z,.19+k*.037+.027*(x/.22)**2,.0027)*bell(x,0,.17)
+ for k in range(4):
+  line=.174+k*.032+.020*(x/.22)**2+.003*math.sin(x*43+k)
+  d-=.0044*bell(z,line,.0034)*bell(x,0,.17)
+  d+=.0024*bell(z,line+.0055,.0040)*bell(x,0,.17)
  d-=.003*(bell(x,-.021,.003)+bell(x,.022,.003))*bell(z,.133,.028)
  return d
 def front_y(x,z):
@@ -89,29 +102,37 @@ for r in range(R+1):
  for s in range(S+1):
   a=s*math.pi*2/S;x=math.sin(a)*w;front=max(0,math.cos(a));y=.028-dep*math.cos(a)-front**4*sculpt(x,z)
   # restrained asymmetry in jaw / brow
-  x+=.003*bell(z,-.16,.13);V.append((x,y,z));UV.append((s/S,r/R))
+  x+=.003*bell(z,-.16,.13)
+  y-=front**4*.0045*bell(x,.14,.075)*bell(z,-.10,.13)
+  # Irregular fine dermal relief, subordinated to the large anatomical planes.
+  y+=front**2*.00065*math.sin(x*461+math.sin(z*89))*math.sin(z*397+x*47)
+  V.append((x,y,z));UV.append((s/S,r/R))
 for r in range(R):
  for s in range(S):
   a=r*(S+1)+s;coords=[V[i] for i in [a,a+1,a+S+2,a+S+1]];cx=sum(v[0] for v in coords)/4;cy=sum(v[1] for v in coords)/4;cz=sum(v[2] for v in coords)/4
   eye=cy<-.08 and any(((cx-side*.097)/.061)**2+((cz-.05)/.033)**2<1 for side in [-1,1])
   if not eye:F.append((a,a+1,a+S+2,a+S+1))
 head=mesh('Head / cranial planes, cheeks, jaw and nose',V,F,skin,UV)
+# Weld coincident rings across the front UV seam: keep split UVs, continuous lighting.
+weld=head.modifiers.new('Continuous front normals','WELD');weld.merge_threshold=.00001
 # Socket apertures have continuous annular lids wrapping around actual eyeballs.
 for side in [-1,1]:
  cx=side*.097;cz=.05;yc=-.113
  ellipsoid('Eye globe', (cx,yc,cz),(.053,.050,.046),white)
- ellipsoid('Iris', (cx,yc-.049,cz),(.017,.003,.017),iris,32,16)
+ ellipsoid('Iris', (cx,yc-.049,cz),(.019,.003,.019),iris,32,16)
  ellipsoid('Pupil', (cx,yc-.052,cz),(.0065,.0015,.0065),pupil,24,12)
  lv=[];lf=[];lu=[]
  for j in range(7):
   t=j/6
   for k in range(65):
-   a=k*math.pi*2/64;dx=math.cos(a)*(.045+.027*t);dz=math.sin(a)*(.013+.039*t);x=cx+dx;z=cz+dz
-   surface=front_y(x,z);inner=yc-.050*math.sqrt(max(.001,1-(math.cos(a)*.045/.053)**2-(math.sin(a)*.013/.046)**2))-.002
-   y=(1-t)*inner+t*surface-.003*math.sin(t*math.pi)
-   coverage=1-(dx/.053)**2-(dz/.046)**2
+   a=k*math.pi*2/64;dx=math.cos(a)*(.045+.027*t);dz=math.sin(a)*(.010+.042*t);x=cx+dx;z=cz+dz-.007*(1-t)*max(0,math.sin(a))
+   surface=front_y(x,z);inner=yc-.050*math.sqrt(max(.001,1-(math.cos(a)*.045/.053)**2-((math.sin(a)*.010-.007*max(0,math.sin(a)))/.046)**2))-.002
+   # Ease out of the lid rim into the cheek instead of a swollen torus.
+   blend=t*t*(3-2*t)
+   y=(1-blend)*inner+blend*surface-(.0025 if math.sin(a)<0 else .002)*math.sin(t*math.pi)
+   coverage=1-(dx/.053)**2-((z-cz)/.046)**2
    if coverage>0:y=min(y,yc-.050*math.sqrt(coverage)-.002)
-   y=min(y,surface-.002)
+   y=min(y,surface-.0008)
    lv.append((x,y,z));w,_=dims(z);lu.append(((math.asin(max(-1,min(1,x/w)))/(2*math.pi))%1,(z+.345)/.8))
    if j<6 and k<64:q=j*65+k;lf.append((q,q+1,q+66,q+65))
  mesh('Eyelid / upper lower and tear duct',lv,[f[::-1] for f in lf],skin,lu)
@@ -124,14 +145,14 @@ for side in [-1,1]:
  for r in range(15):
   t=r/14
   for k in range(49):
-   a=k*2*math.pi/48;z=.013+math.cos(a)*.099*t;x=side*(.211+math.sin(a)*.044*t+.021*t);y=.006-.039*math.sin(t*math.pi*.82)
+   a=k*2*math.pi/48;z=.006+math.cos(a)*.087*t;x=side*(.205+math.sin(a)*.035*t+.018*t);y=.008-.033*math.sin(t*math.pi*.82)
    ev.append((x,y,z));eu.append((k/48,t))
    if r<14 and k<48:q=r*49+k;ef.append((q,q+1,q+50,q+49))
  mesh('Ear / concha shell',ev,ef if side>0 else [f[::-1] for f in ef],earSkin,eu)
  points=[]
  for k in range(65):
-  a=k*2*math.pi/64;points.append((side*(.232+math.sin(a)*.044),-.02,.013+math.cos(a)*.099))
- tube('Ear / rolled helix',points,.0055,earSkin,10)
+  a=k*2*math.pi/64;points.append((side*(.223+math.sin(a)*.035),-.018+.003*math.sin(a*3),.006+math.cos(a)*.087))
+ tube('Ear / rolled helix',points,.0048,earSkin,10)
  tube('Ear / antihelix',[(side*.228,-.039,-.042),(side*.243,-.043,-.005),(side*.242,-.039,.028),(side*.229,-.032,.052)],.0045,earSkin,8)
  tube('Ear / upper fork',[(side*.242,-.039,.028),(side*.258,-.032,.056)],.0038,earSkin,8)
  ellipsoid('Ear canal shadow',(side*.233,-.031,-.007),(.006,.002,.010),crease,24,16)
@@ -209,26 +230,35 @@ def save_img(name,array,noncolor=False):
  h,w=array.shape[:2];im=bpy.data.images.new(name,width=w,height=h,alpha=True);im.colorspace_settings.name='Non-Color' if noncolor else 'sRGB';im.pixels.foreach_set(array.astype(np.float32).ravel());im.filepath_raw=str(ART/(name+'.png'));im.file_format='PNG';im.save();return im
 size=1024; yy,xx=np.mgrid[0:size,0:size].astype(float);u=xx/(size-1);v=yy/(size-1);rng=np.random.default_rng(103)
 noise=rng.random((size,size));z=-.345+.8*v;a=u*math.pi*2;x=np.sin(a)*.215;front=np.maximum(0,np.cos(a))**8
-mottle=(np.sin(xx*.041)*np.sin(yy*.029)+np.sin(xx*.087+yy*.051))*.010
-col=np.ones((size,size,4));base=np.array([.52,.43,.36]);col[:,:,:3]=base+(noise[:,:,None]-.5)*.017+mottle[:,:,None]
+mottle=(np.sin(xx*.041)*np.sin(yy*.029)+np.sin(xx*.087+yy*.051))*.014
+col=np.ones((size,size,4));base=np.array([.465,.435,.39]);col[:,:,:3]=base+(noise[:,:,None]-.5)*.022+mottle[:,:,None]
 cheek=np.exp(-((abs(x)-.15)/.045)**2-((z+.065)/.075)**2)*front
 col[:,:,:3]+=cheek[:,:,None]*np.array([.045,-.009,-.008])
 eyeage=np.exp(-((abs(x)-.10)/.07)**2-((z+.003)/.034)**2)*front
-col[:,:,:3]-=eyeage[:,:,None]*np.array([.065,.056,.039])
+col[:,:,:3]-=eyeage[:,:,None]*np.array([.058,.067,.057])
 spots=(np.sin(xx*.119+np.cos(yy*.052)) * np.sin(yy*.127+xx*.031)> .94).astype(float)*front*np.clip((z-.11)*5,0,1)
-col[:,:,:3]-=spots[:,:,None]*np.array([.040,.029,.022])
+col[:,:,:3]-=spots[:,:,None]*np.array([.060,.042,.029])
 def fade(t):
  t=np.clip(t,0,1);return t*t*(3-2*t)
 theta=np.minimum(a,2*math.pi-a);edge=1.06+.39*np.clip((z+.025)/.365,0,1)+.026*np.sin(z*71)
 hairmask=fade((theta-edge)/.12)*fade((z+.055)/.065)*fade((.35-z)/.07)
 haircolor=np.array([.105,.11,.105])+(noise[:,:,None]-.5)*.024
 col[:,:,:3]=col[:,:,:3]*(1-hairmask[:,:,None]*.88)+haircolor*hairmask[:,:,None]*.88
+# The front UV seam crosses the forehead and nose; blend its colour continuously.
+for k in range(24):
+ weight=(1-k/24)*.5;left=col[:,k,:3].copy();right=col[:,-1-k,:3].copy();col[:,k,:3]=left*(1-weight)+right*weight;col[:,-1-k,:3]=right*(1-weight)+left*weight
 skinmap=save_img('ProfessorSkin_BaseColor',np.clip(col,0,1))
 surface=np.zeros((size,size,4));surface[:,:,3]=.19+.09*np.exp(-((z-.22)/.18)**2)*front+.13*np.exp(-(x/.055)**2-((z+.05)/.15)**2)*front-.1*hairmask
 save_img('ProfessorSkin_Surface',surface,True)
 bs=next(n for n in skin.node_tree.nodes if n.type=='BSDF_PRINCIPLED');tn=skin.node_tree.nodes.new('ShaderNodeTexImage');tn.image=skinmap;skin.node_tree.links.new(tn.outputs['Color'],bs.inputs['Base Color'])
-# normal maps generated from subtle height, interpreted identically in Blender and Unity.
-for name,height,strength,mat in [('ProfessorSkin_Normal',noise,.07,skin),('ProfessorWool_Normal',(np.sin(xx*math.pi*.5)+np.sin(yy*math.pi*.5+xx*.015))*.5,.16,wool)]:
+# Dermal wrinkles follow age zones instead of making every surface equally noisy.
+dermis=noise*.38+(np.sin(xx*1.71+np.sin(yy*.13))*np.sin(yy*1.37))*.09
+for k in range(4):
+ line=.174+k*.032+.020*(x/.22)**2+.003*np.sin(x*43+k)
+ dermis-=.55*np.exp(-((z-line)/.0025)**2)*np.exp(-(x/.17)**2)*front
+eye_folds=np.sin((z+.012+.16*(np.abs(x)-.1))*540+np.sin(xx*.021))
+dermis+=eye_folds*.17*np.exp(-((np.abs(x)-.11)/.065)**2-((z+.025)/.055)**2)*front
+for name,height,strength,mat in [('ProfessorSkin_Normal',dermis,.42,skin),('ProfessorWool_Normal',(np.sin(xx*math.pi*.5)+np.sin(yy*math.pi*.5+xx*.015))*.5,.16,wool)]:
  dy,dx=np.gradient(height);n=np.dstack((-dx*strength,-dy*strength,np.ones_like(dx)));n/=np.linalg.norm(n,axis=2)[:,:,None];pix=np.ones((size,size,4));pix[:,:,:3]=n*.5+.5;im=save_img(name,pix,True)
  bs=next(n for n in mat.node_tree.nodes if n.type=='BSDF_PRINCIPLED');t=mat.node_tree.nodes.new('ShaderNodeTexImage');t.image=im;nm=mat.node_tree.nodes.new('ShaderNodeNormalMap');mat.node_tree.links.new(t.outputs['Color'],nm.inputs['Color']);mat.node_tree.links.new(nm.outputs['Normal'],bs.inputs['Normal'])
 # Bake modifier geometry, join by material for a small draw-call count, keep named editable pieces in source.
@@ -263,8 +293,11 @@ for loc,power,size,color in [((-1.4,-1.4,1.5),85,1.1,(1,.83,.66)),((1,-1,.3),25,
 d=bpy.data.cameras.new('Portrait camera');cam=bpy.data.objects.new('Portrait camera',d);bpy.context.collection.objects.link(cam);cam.location=(.80,-2.15,.30);cam.rotation_euler=(Vector((0,-.025,.055))-cam.location).to_track_quat('-Z','Y').to_euler();d.type='ORTHO';d.ortho_scale=1.08
 sc=bpy.context.scene;sc.camera=cam;sc.render.engine='CYCLES';sc.cycles.samples=24;sc.cycles.use_denoising=True;sc.render.resolution_x=1000;sc.render.resolution_y=1000;sc.render.resolution_percentage=100;sc.view_settings.view_transform='AgX';sc.render.image_settings.file_format='PNG'
 # Reference lives in the editable file as an image empty, hidden from render.
-ref=bpy.data.objects.new('REFERENCE / Planck 1933 / structure only',None);bpy.context.collection.objects.link(ref);ref.empty_display_type='IMAGE';ref.data=bpy.data.images.load(str(P/'References/Max-Planck-1933-reference.jpg'));ref.empty_display_size=1;ref.location=(-1.1,.5,.05);ref.rotation_euler=(math.pi/2,0,0);ref.hide_render=True
+ref=bpy.data.objects.new('ARCHIVED proportion study / Planck 1933',None);bpy.context.collection.objects.link(ref);ref.empty_display_type='IMAGE';ref.data=bpy.data.images.load(str(P/'References/Max-Planck-1933-reference.jpg'));ref.empty_display_size=1;ref.location=(-1.1,.5,.05);ref.rotation_euler=(math.pi/2,0,0);ref.hide_render=True;ref.hide_set(True)
+bpy.context.scene['Approved_reference_head']='DaveStone / Portrait of Christopher Lloyd / https://www.zbrushcentral.com/t/portrait-of-christopher-lloyd/364179'
+bpy.context.scene['Approved_reference_neck']='Alan Searle / Head Study / https://alansearle.com/?id=3&p=project'
 bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'Professor.blend'),compress=True)
-sc.render.filepath=str(OUT/'Professor-portrait.png');bpy.ops.render.render(write_still=True)
+if '--mesh-only' not in __import__('sys').argv:
+ sc.render.filepath=str(OUT/'Professor-portrait.png');bpy.ops.render.render(write_still=True)
 print('PROFESSOR_DONE',flush=True)

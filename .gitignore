@@ -22,11 +22,43 @@ StudyRegression.results
 
 DesignQA.request
 DesignQA-output/
+DesignRender.request
+DesignRender-output/
 
 MenuQA.request
 MenuQA-output/
 
 DrawingQA-output/
+JumpscareQA.request
+JumpscareQA-output/
+HorrorArtQA.request
+HorrorArtQA-output/
 
 # Blender creates local revision backups during reference-model iteration.
 *.blend1
+
+DesignAudioQA.request
+DesignAudioQA-output/
+
+# Local review captures and QA output (keep runtime assets).
+/*-review-20*/
+/*-refinement-20*/
+/Title-redesign-20*/
+/UI-and-professor-preview-20*/
+/Camera-motion-20*/
+/Menu-refresh-20*/
+/PreviewsAudio-20*/
+/PreviewsDesign-20*/
+/*QA-output/
+*.unity-mcp.backup
+__pycache__/
+*.pyc
+
+# Download caches: retain source credits and licenses.
+/ExternalSources/**/*
+!/ExternalSources/**/
+!/ExternalSources/**/*.md
+!/ExternalSources/**/*.txt
+
+# Native crash diagnostics are local development output.
+mono_crash.*

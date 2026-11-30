@@ -1,0 +1,343 @@
+{
+  "width": 1161,
+  "height": 1354,
+  "capHeight": 145,
+  "glyphs": [
+    {
+      "character": "A",
+      "x": 62,
+      "y": 55,
+      "width": 115,
+      "height": 158,
+      "baseline": 211
+    },
+    {
+      "character": "B",
+      "x": 263,
+      "y": 54,
+      "width": 98,
+      "height": 159,
+      "baseline": 211
+    },
+    {
+      "character": "C",
+      "x": 436,
+      "y": 61,
+      "width": 112,
+      "height": 152,
+      "baseline": 211
+    },
+    {
+      "character": "D",
+      "x": 624,
+      "y": 61,
+      "width": 105,
+      "height": 152,
+      "baseline": 211
+    },
+    {
+      "character": "E",
+      "x": 812,
+      "y": 61,
+      "width": 100,
+      "height": 149,
+      "baseline": 211
+    },
+    {
+      "character": "F",
+      "x": 999,
+      "y": 59,
+      "width": 97,
+      "height": 154,
+      "baseline": 211
+    },
+    {
+      "character": "G",
+      "x": 58,
+      "y": 258,
+      "width": 118,
+      "height": 150,
+      "baseline": 404
+    },
+    {
+      "character": "H",
+      "x": 255,
+      "y": 257,
+      "width": 102,
+      "height": 147,
+      "baseline": 404
+    },
+    {
+      "character": "I",
+      "x": 462,
+      "y": 258,
+      "width": 59,
+      "height": 144,
+      "baseline": 404
+    },
+    {
+      "character": "J",
+      "x": 621,
+      "y": 258,
+      "width": 110,
+      "height": 150,
+      "baseline": 404
+    },
+    {
+      "character": "K",
+      "x": 813,
+      "y": 259,
+      "width": 96,
+      "height": 148,
+      "baseline": 404
+    },
+    {
+      "character": "L",
+      "x": 1003,
+      "y": 260,
+      "width": 89,
+      "height": 146,
+      "baseline": 404
+    },
+    {
+      "character": "M",
+      "x": 50,
+      "y": 458,
+      "width": 135,
+      "height": 142,
+      "baseline": 599
+    },
+    {
+      "character": "N",
+      "x": 250,
+      "y": 455,
+      "width": 109,
+      "height": 145,
+      "baseline": 599
+    },
+    {
+      "character": "O",
+      "x": 429,
+      "y": 457,
+      "width": 119,
+      "height": 149,
+      "baseline": 599
+    },
+    {
+      "character": "P",
+      "x": 630,
+      "y": 456,
+      "width": 95,
+      "height": 145,
+      "baseline": 599
+    },
+    {
+      "character": "Q",
+      "x": 792,
+      "y": 456,
+      "width": 131,
+      "height": 157,
+      "baseline": 599
+    },
+    {
+      "character": "R",
+      "x": 993,
+      "y": 455,
+      "width": 110,
+      "height": 147,
+      "baseline": 599
+    },
+    {
+      "character": "S",
+      "x": 66,
+      "y": 649,
+      "width": 98,
+      "height": 141,
+      "baseline": 788
+    },
+    {
+      "character": "T",
+      "x": 249,
+      "y": 648,
+      "width": 116,
+      "height": 142,
+      "baseline": 788
+    },
+    {
+      "character": "U",
+      "x": 436,
+      "y": 652,
+      "width": 109,
+      "height": 140,
+      "baseline": 788
+    },
+    {
+      "character": "V",
+      "x": 621,
+      "y": 648,
+      "width": 110,
+      "height": 144,
+      "baseline": 788
+    },
+    {
+      "character": "W",
+      "x": 788,
+      "y": 653,
+      "width": 153,
+      "height": 135,
+      "baseline": 788
+    },
+    {
+      "character": "X",
+      "x": 994,
+      "y": 651,
+      "width": 114,
+      "height": 140,
+      "baseline": 788
+    },
+    {
+      "character": "Y",
+      "x": 65,
+      "y": 830,
+      "width": 113,
+      "height": 143,
+      "baseline": 969
+    },
+    {
+      "character": "Z",
+      "x": 242,
+      "y": 831,
+      "width": 122,
+      "height": 137,
+      "baseline": 969
+    },
+    {
+      "character": "0",
+      "x": 438,
+      "y": 830,
+      "width": 104,
+      "height": 146,
+      "baseline": 969
+    },
+    {
+      "character": "1",
+      "x": 633,
+      "y": 830,
+      "width": 78,
+      "height": 140,
+      "baseline": 969
+    },
+    {
+      "character": "2",
+      "x": 809,
+      "y": 830,
+      "width": 108,
+      "height": 143,
+      "baseline": 969
+    },
+    {
+      "character": "3",
+      "x": 998,
+      "y": 830,
+      "width": 103,
+      "height": 139,
+      "baseline": 969
+    },
+    {
+      "character": "4",
+      "x": 59,
+      "y": 1011,
+      "width": 108,
+      "height": 146,
+      "baseline": 1155
+    },
+    {
+      "character": "5",
+      "x": 257,
+      "y": 1011,
+      "width": 96,
+      "height": 147,
+      "baseline": 1155
+    },
+    {
+      "character": "6",
+      "x": 436,
+      "y": 1013,
+      "width": 106,
+      "height": 144,
+      "baseline": 1155
+    },
+    {
+      "character": "7",
+      "x": 626,
+      "y": 1010,
+      "width": 102,
+      "height": 147,
+      "baseline": 1155
+    },
+    {
+      "character": "8",
+      "x": 813,
+      "y": 1009,
+      "width": 96,
+      "height": 146,
+      "baseline": 1155
+    },
+    {
+      "character": "9",
+      "x": 999,
+      "y": 1009,
+      "width": 96,
+      "height": 146,
+      "baseline": 1155
+    },
+    {
+      "character": ".",
+      "x": 99,
+      "y": 1274,
+      "width": 24,
+      "height": 23,
+      "baseline": 1327
+    },
+    {
+      "character": ",",
+      "x": 286,
+      "y": 1271,
+      "width": 28,
+      "height": 41,
+      "baseline": 1327
+    },
+    {
+      "character": ":",
+      "x": 474,
+      "y": 1220,
+      "width": 27,
+      "height": 74,
+      "baseline": 1327
+    },
+    {
+      "character": "!",
+      "x": 655,
+      "y": 1190,
+      "width": 32,
+      "height": 132,
+      "baseline": 1327
+    },
+    {
+      "character": "?",
+      "x": 811,
+      "y": 1187,
+      "width": 87,
+      "height": 135,
+      "baseline": 1327
+    },
+    {
+      "character": "/",
+      "x": 1004,
+      "y": 1184,
+      "width": 87,
+      "height": 146,
+      "baseline": 1327
+    }
+  ]
+}

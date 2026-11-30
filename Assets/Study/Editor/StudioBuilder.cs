@@ -303,8 +303,18 @@ public static class StudioBuilder {
         AssetDatabase.SaveAssets();Debug.Log("STUDIO_CREATED");
     }
     public static void BuildMac(){
-        string dest=Path.GetFullPath("../Mac-v7.2/Unfinished Study.app");
+        string dest=Path.GetFullPath("../Mac-2026-11-22-Tailoring/Unfinished Study.app");
+        Directory.CreateDirectory(Path.GetDirectoryName(dest));
+        PlayerSettings.SetArchitecture(UnityEditor.Build.NamedBuildTarget.Standalone,2);
         var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{"Assets/Study/Studio.unity"},locationPathName=dest,target=BuildTarget.StandaloneOSX,options=BuildOptions.None});
+        File.WriteAllText(Path.Combine(Path.GetDirectoryName(dest),"Build-report.txt"),
+            "Unfinished Study — macOS universal (Apple Silicon + Intel)\n"+
+            "Result: "+report.summary.result+"\nSize: "+report.summary.totalSize+
+            " bytes\nErrors: "+report.summary.totalErrors+"\nWarnings: "+report.summary.totalWarnings+
+            "\nDuration: "+report.summary.totalTime+"\n");
+        foreach(var step in report.steps)foreach(var message in step.messages)
+            if(message.type==LogType.Warning||message.type==LogType.Error||message.type==LogType.Exception)
+                File.AppendAllText(Path.Combine(Path.GetDirectoryName(dest),"Build-report.txt"),message.type+": "+message.content+"\n");
         Debug.Log("STUDY_BUILD: "+report.summary.result);if(report.summary.result!=BuildResult.Succeeded)throw new System.Exception("Build failed");
     }
 }

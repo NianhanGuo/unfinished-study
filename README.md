@@ -1,151 +1,94 @@
-# Unfinished Study — Drawing + Design prototype
+# Unfinished Study
 
-使用 Unity **6000.0.34f1** 打开本项目，打开 `Assets/Study/Studio.unity`，点击 Play。
-进入流程：**动态工作室封面 → 作业选择 → 简短准备页 → 游戏**。封面点击按钮或按 Enter；作业选择页按 **1 / Enter** 选择 Drawing，按 **2** 选择 Design，Escape 返回封面。两关均直接开放，无需通关解锁。
+A first-person horror game about finishing art-school assignments while the studio turns against you. Choose between two independently accessible chapters: **Drawing**, where looking away gives skeletons time to move, and **Design: Office Hours**, where collecting materials can bring you into the professor's path.
 
-封面使用实时缓慢环绕镜头与独立的冷暖灯光；进入 Drawing 时恢复原来的玩家镜头与照明。作业卡片使用游戏内渲染的实景图片。Design 准备页先展示工作室空间，移动与操作提示在进入教室后短暂出现。
+Created by **Nianhan Guo**. This repository contains the Unity project and editable development assets. The game is an evolving playable prototype.
 
-## 2026-10-11：建模与材质复查
+| Drawing | Design: Office Hours |
+| --- | --- |
+| ![A skeleton among easels and still-life subjects](Assets/Study/Resources/MenuDrawing.png) | ![The worn design workshop and its illuminated model table](Assets/Study/Resources/MenuDesign.png) |
 
-- Design 工作台和储物柜换成 Blender 制作的倒角模型，补齐金属框架、螺钉、柜门拉手与桌脚；沿用原有碰撞范围。
-- 裁切底座与 5 毫米模型板分开，纸张叠层和钢尺增加厚度层次；裁切垫采用细印刷网格、局部刀痕，去除凸起粗线。
-- 木材、软木隔板、纸张、橡胶垫和错缝木地板采用独立颜色、法线及金属度/光滑度贴图。降低头灯强度并中和偏黄光，保留暗室的冷暖层次。
-- 工作双手使用连续解剖网格和针织袖口，修正腕部衔接与操作高度。来源、许可和重建步骤见 `Blender/Workshop/README.md`。
-- 老师的发际线过渡、耳廓结构、皮肤分区光滑度及眼睛反光重新调整；细节皮肤材质与头部 UV 分开，避免耳朵和脖子误用头发纹理。肢体向末端渐细，并补足肘部连接；脖子从头后方连接。
-- 三维标牌采用深度测试材质，避免文字透过实体遮挡。更新后的 Blender 源文件、贴图和 Unity 导入资产均保留在仓库中。
+Captured from the current Unity scenes. Static menu images omit film grain for clarity.
 
-本轮编辑器验证与局限见 `QA-art-2026-10-11.txt`。这仍是风格化可玩原型；未声称达到扫描级皮肤或完成性能优化。
+[Play in your browser](https://nianhanguo.itch.io/unfinished-study) · [Download releases](https://github.com/NianhanGuo/unfinished-study/releases)
 
-## 2026-10-08：参考图驱动的老师模型
+## Play in Unity
 
-以 `References/Max-Planck-1933-reference.jpg` 的秃顶、眼窝、颧骨和细框眼镜为结构参考，创建虚构老师的 Blender 头部与西装肩背。参考来源与使用方式见 `References/README.md`。当前风格为半写实的风格化模型，尚非扫描级人物。
+1. Install **Unity 6000.0.34f1** through Unity Hub.
+2. Clone this repository and add its root folder as a Unity project.
+3. Allow Unity to import assets and resolve packages. Git is required for the editor's Git-based Unity MCP package.
+4. Open `Assets/Study/Studio.unity` and press **Play**.
+5. Select **Begin**, then choose either assignment. Read the handwritten briefing before entering the room.
 
-- 可编辑源文件：`Blender/Professor/Professor.blend`；独立渲染：`Blender/Professor/Professor-portrait.png`。
-- 建模脚本：`Tools/build_professor.py`（Blender 后台运行）。导出原始几何到 `Assets/Study/ArtProfessor/Professor.meshdata.json`；Unity 编辑器菜单 `Study > Import Professor Artwork` 生成可直接使用的 Mesh、Material 和 Prefab。
-- 游戏运行时直接加载 `Resources/Professor/Head` 与 `Body`，不解析源 JSON，也不依赖 Blender 安装。
-- 老师头部包括连续面部、包裹眼球的眼睑、耳廓、鼻梁、嘴唇、后退的发际线，以及镜框、鼻托和镜腿。皮肤使用独立颜色/法线纹理；羊毛、棉布与金属分开处理。
-- 连续动态颈部网格替换拼接圆柱；关节肢体有渐细轮廓和袖口褶皱。追逐状态和命中窗口保持现有规则。
+The project uses Unity's **Built-in Render Pipeline**. Design is assembled into its own scene at runtime; enter it through the assignment menu. Blender and Python are only needed to regenerate source artwork, not to play.
 
-## 2026-10-06：注意力与追逐改进
+## The assignments
 
-- Drawing：观察缩至 0.9 秒，记忆保持 5 秒；三幅有效绘制时间为 26 / 28 / 30 秒。新增观察圆环、遮挡和完成提示，骨架头部或胸部受光都能暂停，近距离接触留出 0.22 秒救场判定。
-- 后方骨架绕行基础速度 0.9，短暂保持绕行目标，沿可通行路线移动；恢复低音量的空间轮子声。
-- Design：工作距离 1.45 米，需要面向材料并停止移动；转身、移动、松开 E 都可立即中断，保留当前进度。
-- 裁切三次（总 9 秒），组装三块（总 12 秒），拍照需对准模型（4 秒）。每次裁切/放置后释放 E 再开始下一次。裁切声与拍照闪光/快门会引导老师检查来源，组装相对安静。
-- 老师：10 米 / 120° 主视野，1.5 米近身感知；首次预警 1.8 秒，其后 1.2 秒。遮挡后只使用最后目击位置；搜索按固定朝向扫视，探头承诺攻击旧位置。
-- 冲刺保留 4 秒容量；停止冲刺后延迟 0.8 秒恢复，恢复速率 0.8/秒；耗尽后恢复到 20% 才能再次冲刺，避免逐帧跑走闪烁。
-- 连续面部网格替代脸部几何体堆叠；老师肢端交替固定、抬起换步，增加收颈动作。工作台加入操作手部、定位线、材料变化和取景框。
-- 工作室增加木材/纸张材质、裁切痕迹、批注、边角料、梁与管线；降低桌面以强化钻桌视角，装饰不改变通路碰撞。
+### Drawing
 
-调参入口：`Assets/Study/Scripts/StudyTuning.cs`。这些是首轮试玩参数，自动检查不能证明紧张度或可玩性；优先观察逃脱后是否获得 2–4 秒有效制作时间。
+Observe three still-life subjects, memorize them, and draw from memory. Release the drawing input to look up and replenish your memory. Your light stops the skeletons, but drawing divides your attention; watch behind you as well as in front. Finish all three drawings to complete the assignment.
 
-## Design：The Critique（可玩原型）
+### Design: Office Hours
 
-讲评已经开始，老师要把还没做完模型的学生带到前排。完成 **裁切 → 组装 → 拍照 → 交到讲评台** 即可过关。
+Repair your model's **base, facade, and display** by collecting supplies and completing tasks around the workshop. Repairs can be approached in different orders. Some materials require entering the professor's office while he works. Being noticed can trigger a pursuit; later, he leaves the office to patrol. Use tables and partitions to break sightlines, manage your sprint, and move when his neck reaches into hiding places. The sketchbook contains a room map and repair diagrams. Submit the completed model to finish.
 
-- WASD 移动、鼠标观察；按住 Shift 冲刺，体力会恢复。
-- 按住 C 或左 Ctrl 蹲下，钻工作台底；桌子挡住站起动作。
-- 靠近当前编号工作台，对准标记区域按住 E 制作；松开、转身或移动即可逃跑，已完成的进度保留。
-- 老师是有秃顶、眼镜和西装特征的程序化蜘蛛替身。天花板巡视、发现预警、快速追逐、失去视线搜索、伸长脖子探桌底及抓空恢复均可运行。
-- 高隔板阻断视线和天花板路线；钻桌后需要在头部探入时从另一侧离开，不能无限藏在桌下。
-- 每次裁切的声音，以及拍照的快门和闪光会吸引附近老师检查来源。灯光用于照明，不会定住 Design 老师。
-- Escape 暂停；失败可重试 Design，也可以返回菜单重新选择作业。
+Classmates and critique events contribute to the classroom atmosphere. Both chapters include capture sequences with jump scares.
 
-关卡运行时由 `DesignPrototype` 创建独立场景；无需外部素材或额外场景配置，原 Drawing 场景保持可用。当前美术和音效仍是程序化原型；工作已分成有定位、分段进度和材料反馈的短动作，尚非自由模型编辑器。
+## Controls
 
-菜单验证：编辑器桥接命令 `menuqa` 检查封面运动、页面切换、灯光恢复与两关入口，截图存于 `MenuQA-output/`。
+| Action | Drawing | Design |
+| --- | --- | --- |
+| Move | W A S D | W A S D |
+| Look | Mouse | Mouse |
+| Draw | Hold Space or left mouse button | — |
+| Observe / memorize | Release drawing input and face a subject | — |
+| Sprint | — | Hold left Shift |
+| Crouch | — | Hold C or left Ctrl |
+| Interact / work | — | E / hold E when prompted |
+| Map and repair diagrams | — | Tab |
+| Pause | Esc | Esc |
 
-验证：`DesignQA` 在真实 Play Mode 中检查工作进度、提交胜利、桌底碰撞、视线遮挡、绕障路线、追逐与攻击、暂停、重试、返回菜单及 Drawing 启动。编辑器桥接命令 `designqa` 运行检查，结果与截图写入忽略提交的 `DesignQA-output/`。
+In the pause menu, the **small notebook icon beside Controls** reopens the current assignment's instructions. Escape returns to the pause menu. The volume slider controls master volume, including interface sounds.
 
----
+## Latest changes
 
-以下为先前版本记录；其中提到的 Mac 构建不包含新的 Design 原型。
+- Movement-driven camera motion: idle breathing and walking sway in both chapters, plus sprint and crouched movement in Design. Crouching changes camera height smoothly. Drawing and working reduce motion; paused and notebook views remain steady.
+- Current scene screenshots for both chapter cards, without baked film grain.
+- Hand-painted interface lettering, taller pause-menu text, and restrained red selection feedback.
+- A notebook icon replaces the long assignment-notes button. The volume slider displays its complete circular handle.
+- Distinct short sounds for button activation, returning, opening notes, and adjusting volume. A persistent 2D audio source preserves clicks across scene changes and limits rapid repetition.
+- Worn furniture, damaged windows, sculpted character details, blood marks, material relief, and chapter-specific lighting and audio.
 
-当前版本 V7.2：已去掉玩家双手与袖子，只保留悬空炭笔；骨架轮子声关闭。运行 Mac-v7.2/Unfinished Study.app。其余说明见 V7.2-patch.md；下方保留历史制作记录。
+## Builds and versions
 
-# 未完成的习作 / Unfinished Study · V7
+[GitHub Releases](https://github.com/NianhanGuo/unfinished-study/releases) is the destination for versioned builds. Each published version should retain its own tag, source snapshot, browser ZIP, and Mac ZIP. New versions must not overwrite earlier release files. Check the release assets for availability.
 
-Unity 6000.0.34f1，Mac 第一人称恐怖绘画小游戏。
+For browser play, upload the Web ZIP to itch.io as an HTML game with `index.html` at the archive root. A fresh build is required to include source changes. Local Unity output folders, applications, and build archives are excluded from Git history.
 
-## 开始游戏
+To build a versioned release, use **Study → Release → Build Web / Build Mac**. Output goes to the adjacent `Releases/v{version}-{date}` folder. Alternatively, use Unity's **Build Profiles** with `Assets/Study/Studio.unity` included. Install the matching macOS or Web platform module first. macOS builds created locally are not Apple-notarized distributions.
 
-打开 `Mac-v7/Unfinished Study.app`，按 Return 或点击 FINISH THE HOMEWORK 进入任务纸条。读完后再次按 Return 或点击 PUT THE NOTE AWAY，玩家会折起纸条收好，再拿出画板。
+## Project structure
 
-1. WASD 移动，鼠标转头，头灯跟随视线。
-2. 找到标有 01 的骨架，把画面中心对准躯干，持续观察约 1.2 秒。圆环填满后获得 5 秒绘画记忆。
-3. 按住空格或鼠标左键低头画画。手会跟随笔画，纸上留下真实炭笔线条；右侧显示绘画阶段、百分比和剩余记忆。
-4. 松开按键抬头。头灯照到骨架躯干时它会静止，低头后它会重新靠近。画画时仍可移动，但速度变慢。
-5. 记忆耗尽时重新观察。画完当前对象后，寻找 02 和 03；已完成的骨架仍会追逐。
-6. 完成两具骨架与一组石膏头像、梨和白布静物，最后一笔落下后顶灯亮起。片刻后展示三张完成的习作。
+| Location | Contents |
+| --- | --- |
+| `Assets/Study/Scripts` | Drawing, shared UI, camera motion, sound, and runtime checks |
+| `Assets/Study/Scripts/Design` | Office Hours tasks, professor, classmates, navigation, and presentation |
+| `Assets/Study/Resources` | Runtime meshes, materials, textures, shaders, and audio |
+| `Assets/StreamingAssets` | Distributed asset credits and notices |
+| `Assets/Study/Editor` | Importers, scene builders, and development tools |
+| `Blender` | Editable modeling sources |
+| `Tools` | Optional artwork, audio, and validation scripts |
 
-接触骨架会触发手伸向画板、破坏素描与切黑的失败结局。没有尖叫跳脸。
-ESC 暂停／继续；结束后按 R 重来。建议戴耳机，从较低音量开始。
+`StudyTuning.cs` centralizes gameplay tuning. Editor builders regenerate artwork and scenes; duplicate a scene before rebuilding if you have made manual edits.
 
-## V7 双手模型
+Recent validation includes Unity compilation, camera-motion behavior, menu-image loading, assignment-note opening/return behavior, and interface-audio loading. Automated checks and staged art screenshots are development aids, not a complete human playthrough. Further playtesting and performance work remain.
 
-- 在 Blender 中重做左手托板和右手握笔姿势，修改手腕与前臂的连续过渡，不包含指甲或装饰。
-- 基于 MIT 授权的人体手部基础网格修改，保留可编辑的关节骨架和烘焙后的游戏网格。
-- 同步替换开场拿纸条的双手，重新对齐袖口与握持位置。
-- 标题、任务纸条文字、场景、音乐、心跳与玩法保持 V6 版本。
-- Blender 源文件为 `Blender/StudyHands.blend`，生成脚本为 `Tools/build_blender_hands.py`。
+## Credits and process
 
-## V6 调整
+Concept, creative direction, playtest feedback, and iteration decisions are by Nianhan Guo. Development uses AI-assisted programming and art workflows alongside original procedural work and third-party assets. Not every included asset was authored manually or from scratch.
 
-- 恢复 UNFINISHED STUDY 大标题首页；美院学生、凌晨 2 点赶 绘画作业的背景和操作说明放在首页。
-- 开始后显示简短任务纸条，只保留三幅画的清单与 “They move when you're not paying attention.”。
-- 纸条等待玩家读完；再次按 Return 后折起收好，再拿出画板。
-- 保留低位开场双手、背景音乐、距离驱动心跳及原有玩法。
+Asset-specific notices are retained in [`Assets/StreamingAssets`](Assets/StreamingAssets) and source folders. Historical development notes may use Chinese; the README files are in English.
 
-## V5 改进（历史版本）
+Interface audio uses **Kenney's [Interface Sounds](https://kenney.nl/assets/interface-sounds)** under **CC0**. The original license and file mapping are in [`Assets/Study/Resources/UIAudio`](Assets/Study/Resources/UIAudio). Other assets retain their own licenses; this repository does not assign a blanket public-domain license to all content.
 
-- 开场双手位于屏幕下沿、托住纸条底角；使用实体纸条，写明 绘画作业、凌晨 2 点、三个绘画目标与灯光规则。
-- 按 Return 后播放约 4.2 秒的折纸、收好、拿出画板动作；再次按 Return 可跳过。
-- 使用用户提供的 horror.wav 作为背景音乐，以 3 秒交叉淡化衔接循环。
-- 加入低沉的双拍心跳，按最近骨架的水平距离，从约 62 BPM 平滑加快至 144 BPM；暂停和结局时淡出。
-- 重做手部：采用带有手掌、指缝和指节结构的网格，调整握笔／托板姿势，并让袖口贴近手腕。
-- 保留 V4 的画室、骨架、绘画与追逐规则。
-
-## V4 改进
-
-- 开场背景：玩家是把 绘画作业拖到截止前一晚、凌晨 2 点才开始赶工的 美院学生。
-- 重做标题界面，加入作业语境、2:00 AM、未完成习作数量、暗红色交互提示与短暂进场过渡。回车可跳过进场过渡。
-- 重建两只连续网格的手，修复导入时横向镜像：左手托住画板左缘，拇指在正面、其余手指在背面；右手握炭笔，手指、笔杆和袖口保持衔接，并沿落笔路径运动。
-- 为木材、墙面和布料统一材质比例，增加表面细节、不同粗糙程度的反光和家具边缘倒角。
-- 加入屏幕空间环境遮蔽、局部反射、光束分布和色调处理，重新调整窗光与手部补光。
-- 增加暖气片、咖啡杯、桌面炭笔、废弃习作，重做布料褶皱。
-
-## 保留的 V3 改进
-
-- 重新调整骨架头身比、肩宽、胸廓、骨盆、上臂／前臂和腿部长度。
-- 头骨降低过高的颅顶；胸廓使用十二对弯曲肋骨；骨盆改为有凹面的髂骨翼；长骨有骨干和骨端的粗细变化。
-- 三张素描采用 image_gen 生成的炭笔画稿，包含侧锋、擦痕、排线和深浅变化。游戏沿提取的轮廓、阴影路径逐笔落色，笔尖跟随路径，进度保留。
-- 绘画阶段改为轮廓、深色细节、排线和软阴影。
-
-## 保留的 V2 改进
-
-- 骷髅的眼窝、鼻腔、下颌与牙齿，石膏头像和手部增加了专用网格。
-- 地板、木器、墙面采用真实材质，增加画作、储物架、颜料、地面定位胶带和工作灯。
-- 绘画改为逐笔写入纸张贴图，手和炭笔沿实际笔画坐标移动；画稿色素仅在笔刷经过的局部显现，最后一笔完成残余覆盖，不使用全图透明度渐变。
-- 明确标出观察对象、观察圆环、绘画进度与记忆耗尽提示。第二具骨架在首次落笔后才开始追逐。
-- 更换为经过剪辑、滤波、音量处理与循环衔接的真实铅笔、轮子和房间录音。轮子声音随距离变化，在冻结或停止时静音。
-- 重做标题界面、进场过渡、失败毁画与胜利作品展示。
-
-## Unity 工程
-
-打开 `UnfinishedStudy`，场景为 `Assets/Study/Studio.unity`。采用内置渲染管线，不依赖 URP 或额外插件。
-
-- `Assets/Study/Scripts`：玩家、绘画、骨架追逐、寻路及自动检查。
-- `Assets/Study/ArtV2`：OBJ 模型、真实材质、录音与来源说明。
-- `Assets/Study/ArtV4`：连续手部网格、光束贴图和说明。
-- `Assets/Study/ArtV3`：三张炭笔画稿及完整生成 prompt（GENERATION.json）。
-- `Assets/Study/Resources`：纸张、完成画作、逐笔路径 JSON、着色器和字体。
-- `Assets/Study/Editor/StudioBuilder.cs`、`StudioUpgrade.cs`、`StudioRealism.cs`：场景生成器。
-- `Tools`：可选的模型／画稿生成源代码。打开或运行游戏不需要 Python。
-
-菜单 Study > Build Studio 会重建生成场景，覆盖该场景中的手工调整。手工修改前请另存场景。骨架敌人采用独立硬质部件与程序驱动姿势。V7 双手在 Blender 中利用关节骨架摆姿后烘焙为连续网格；游戏运行时不需要 Blender。
-
-## 交作业说明
-
-这是包含完整输赢循环的可玩风格原型。建模、玩法脚本、素描路径和场景搭建由 AI 辅助生成；外部纹理与声音来源列在 `素材来源.md`，请按课程规则披露 AI 使用。骨架仍是风格化的教学模型，不宜当作精确解剖参考。
-
-`QA-results-v7.txt` 记录 Unity Play Mode 的检查结果；`PreviewsV7` 保存实际游戏画面，截图检查中使用自动控制和设定进度来覆盖不同状态，并非人工完整通关录像。
+Content includes blood, distorted bodies, violence, loud sounds, and jump scares.

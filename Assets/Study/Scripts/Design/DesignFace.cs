@@ -1,5 +1,5 @@
 using UnityEngine;
-// Blender-authored model, using the documented historical portrait for anatomical structure.
+// Blender-authored model, using the approved elderly portrait studies for anatomical structure.
 public static class DesignFace {
  public static void Build(Transform head,Material skin){
   var asset=Resources.Load<GameObject>("Professor/Head");

@@ -29,7 +29,7 @@ public class StudyQA:MonoBehaviour {
   yield return new WaitForSeconds(.8f);float farRate=g.soundscape.BPM;g.skeletons[0].transform.position=g.body.transform.position+Vector3.right*1.5f;yield return new WaitForSeconds(.8f);
   Check(g.soundscape.BPM>farRate+35,"Actual nearest-skeleton movement raises the runtime heartbeat tempo");for(int i=0;i<g.skeletons.Length;i++)g.skeletons[i].transform.position=originalPositions[i];
   AudioSource music=null;foreach(var source in g.GetComponents<AudioSource>())if(source.clip&&source.clip.name=="HorrorMusic"&&source.isPlaying)music=source;
-  music.time=music.clip.length-.25f;yield return new WaitForSeconds(3.3f);int loops=0;foreach(var source in g.GetComponents<AudioSource>())if(source.clip&&source.clip.name=="HorrorMusic"&&source.isPlaying&&source.volume>.1f)loops++;
+  music.time=music.clip.length-.25f;yield return new WaitForSeconds(3.3f);int loops=0;foreach(var source in g.GetComponents<AudioSource>())if(source.clip&&source.clip.name=="HorrorMusic"&&source.isPlaying&&source.volume>.001f)loops++;
   Check(loops==1,"Supplied music crosses the loop boundary and continues on one active source");
   g.SendMessage("Enter");yield return new WaitForSeconds(.7f);yield return Capture("01b-Task-note");
   Check(g.phase==StudyGame.Phase.Reading&&g.intro.Visible&&!g.board.gameObject.activeSelf,"Start opens a separate readable task note");
@@ -63,7 +63,7 @@ public class StudyQA:MonoBehaviour {
   g.AimAt(g.subjects[0].focus.position);foreach(var s in g.subjects)s.progress=1;yield return new WaitForSeconds(1.2f);
   Check(g.phase==StudyGame.Phase.Won&&g.ceilingLights[0].intensity>1,"Final stroke triggers the delayed ceiling-light reveal");yield return new WaitForSeconds(3);yield return Capture("05-Victory-gallery");
   foreach(var l in g.ceilingLights)l.intensity=0;RenderSettings.ambientLight=new Color(.072f,.087f,.083f);g.phase=StudyGame.Phase.Playing;g.subjects[2].progress=0;g.skeletons[0].transform.position=g.body.transform.position+Vector3.back*.5f;g.skeletons[0].enabled=true;
-  yield return new WaitForSeconds(.4f);Check(g.phase==StudyGame.Phase.Lost,"Contact triggers the hand-grab failure sequence");yield return new WaitForSeconds(.25f);yield return Capture("06-Contact");yield return new WaitForSeconds(2);yield return Capture("07-Failure-study");
+  yield return new WaitForSeconds(.4f);Check(g.phase==StudyGame.Phase.Lost&&g.jumpscare.Triggered,"Contact triggers the capture jumpscare");yield return new WaitForSeconds(.25f);yield return Capture("06-Contact");yield return new WaitForSeconds(2);yield return Capture("07-Failure-study");
   Check(g.pencilClip&&g.humClip&&g.skeletons[0].wheelClip,"Edited recording assets are assigned to all sound roles");
   results.Add("DONE");File.WriteAllLines("DrawingQA-output/results.txt",results);UnityEditor.EditorApplication.isPlaying=false;
  }

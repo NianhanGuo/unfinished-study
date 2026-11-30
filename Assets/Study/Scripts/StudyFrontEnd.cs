@@ -2,14 +2,17 @@ using UnityEngine;
 
 // Presentation-only camera and lights; RestoreForPlay returns every altered gameplay setting.
 public class StudyFrontEnd:MonoBehaviour {
- public enum Page { Cover, Assignments }
+ public enum Page { Cover, Assignments, Settings }
  public Page page;public bool Presenting{get;private set;}
- StudyGame game;GameObject rig;Vector3 localPosition;Quaternion localRotation;float fov,lampIntensity,fogDensity;Color ambient;
- Texture2D fade,drawingImage,designImage;GUIStyle kicker,hero,section,cardTitle,body,action;float age,transition;
+ bool designControls;StudyGame game;GameObject rig;Vector3 localPosition;Quaternion localRotation;float fov,lampIntensity,fogDensity;Color ambient;
+ Texture2D fade,drawingImage,designImage,titleImage;GUIStyle kicker,hero,section,cardTitle,body,action;float age,transition;
+ public bool HasHandwrittenTitle=>titleImage;
+ public static readonly Rect CoverTitleRect=new Rect(48,28,340,118);
  public void Initialize(StudyGame g){
   game=g;localPosition=g.eye.transform.localPosition;localRotation=g.eye.transform.localRotation;fov=g.eye.fieldOfView;lampIntensity=g.headlamp.intensity;ambient=RenderSettings.ambientLight;fogDensity=RenderSettings.fogDensity;
   fade=new Texture2D(256,1,TextureFormat.RGBA32,false);for(int i=0;i<256;i++)fade.SetPixel(i,0,new Color(.012f,.019f,.024f,Mathf.Pow(1-i/255f,1.6f)*.91f));fade.Apply();fade.wrapMode=TextureWrapMode.Clamp;
   drawingImage=Resources.Load<Texture2D>("MenuDrawing");designImage=Resources.Load<Texture2D>("MenuDesign");
+  titleImage=Resources.Load<Texture2D>("UI/TitleHandPaintedScratch");
   rig=new GameObject("Cover / cinematic lighting");rig.transform.SetParent(transform);
   Spot("Warm studio key",new Vector3(-3,4,-3),new Vector3(0,1,-.5f),new Color(1,.81f,.61f),1.25f,75);
   Spot("Moonlit rim",new Vector3(4,4.8f,5),new Vector3(0,1,0),new Color(.45f,.62f,.77f),1.3f,90);
@@ -23,42 +26,47 @@ public class StudyFrontEnd:MonoBehaviour {
   float orbit=-.38f+Mathf.Sin(age*.055f)*.48f;
   game.eye.transform.position=new Vector3(Mathf.Sin(orbit)*5.7f,2.18f+Mathf.Sin(age*.11f)*.12f,1.8f-Mathf.Cos(orbit)*7.5f);
   game.eye.transform.LookAt(new Vector3(.1f,1.5f,1.6f));game.eye.fieldOfView=page==Page.Cover?53:58;
-  if(Input.GetKeyDown(KeyCode.Escape)&&page==Page.Assignments)ShowCover();
+  if(Input.GetKeyDown(KeyCode.Escape)&&page!=Page.Cover)ShowCover();
   if(page==Page.Cover){if(Input.GetKeyDown(KeyCode.Return))ShowAssignments();}
-  else {if(Input.GetKeyDown(KeyCode.Alpha1)||Input.GetKeyDown(KeyCode.Return))game.Enter();if(Input.GetKeyDown(KeyCode.Alpha2))DesignPrototype.Launch();}
+  else if(page==Page.Assignments){if(Input.GetKeyDown(KeyCode.Alpha1)||Input.GetKeyDown(KeyCode.Return)){StudyUISound.Play("CLICK");game.Enter();}if(Input.GetKeyDown(KeyCode.Alpha2)){StudyUISound.Play("CLICK");DesignPrototype.Launch();}}
  }
- public void ShowAssignments(){page=Page.Assignments;transition=.3f;}
- public void ShowCover(){page=Page.Cover;transition=.3f;}
+ public void ShowAssignments(){StudyUISound.Play("CLICK");page=Page.Assignments;transition=.3f;}
+ public void ShowCover(){StudyUISound.Play("BACK");page=Page.Cover;transition=.3f;}
  public void RestoreForPlay(){if(!Presenting)return;Presenting=false;rig.SetActive(false);game.eye.transform.localPosition=localPosition;game.eye.transform.localRotation=localRotation;game.eye.fieldOfView=fov;game.headlamp.intensity=lampIntensity;RenderSettings.ambientLight=ambient;RenderSettings.fogDensity=fogDensity;game.board.gameObject.SetActive(true);}
  void Styles(){if(hero!=null)return;kicker=new GUIStyle(GUI.skin.label){fontSize=16};hero=new GUIStyle(kicker){font=game.serif,fontSize=112};section=new GUIStyle(hero){fontSize=58};cardTitle=new GUIStyle(hero){fontSize=44};body=new GUIStyle(kicker){fontSize=22};action=new GUIStyle(kicker){fontSize=19};foreach(var s in new[]{kicker,hero,section,cardTitle,body,action})s.normal.textColor=new Color(.91f,.88f,.79f);}
  void Fill(Rect r,Color color){GUI.color=color;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=Color.white;}
- void Text(float x,float y,float w,float h,string value,GUIStyle style){GUI.Label(new Rect(x,y,w,h),value,style);}
- bool Link(Rect r,string label){bool hover=r.Contains(Event.current.mousePosition);Fill(r,new Color(.12f,.17f,.18f,hover?.95f:.72f));Fill(new Rect(r.x,r.y,r.width,1),new Color(.65f,.58f,.43f,.8f));Text(r.x+22,r.y+18,r.width-35,40,label,action);return GUI.Button(r,GUIContent.none,GUIStyle.none);}
+ void Text(float x,float y,float w,float h,string value,GUIStyle style){StudyLettering.Draw(new Rect(x,y,w,h),value,style.fontSize,StudyLettering.MenuInk);}
+ bool Link(Rect r,string label)=>StudyInterface.Button(r,label);
  void Assignment(Rect r,int number,string name,string subtitle,Texture2D image){
-  bool hover=r.Contains(Event.current.mousePosition);Fill(new Rect(r.x-1,r.y-1,r.width+2,r.height+2),new Color(.75f,.66f,.46f,hover?1:.32f));Fill(r,new Color(.027f,.042f,.046f,.98f));
+  bool hover=r.Contains(Event.current.mousePosition);Fill(new Rect(r.x-1,r.y-1,r.width+2,r.height+2),hover?new Color(.64f,.20f,.15f,1):new Color(.47f,.105f,.065f,.45f));Fill(r,new Color(.027f,.042f,.046f,.98f));
   if(image)GUI.DrawTexture(new Rect(r.x,r.y,r.width,310),image,ScaleMode.ScaleAndCrop);
   Fill(new Rect(r.x,r.y+276,r.width,34),new Color(.025f,.04f,.04f,.42f));
-  Text(r.x+25,r.y+329,r.width-50,30,number==1?"01  /  DRAWING":"02  /  DESIGN",kicker);
-  Text(r.x+23,r.y+369,r.width-46,65,name,cardTitle);Text(r.x+25,r.y+432,r.width-50,35,subtitle,body);
-  Text(r.x+25,r.y+492,r.width-50,32,number==1?"ENTER THE STUDIO     [1]  →":"ENTER THE CRITIQUE     [2]  →",action);
-  if(GUI.Button(r,GUIContent.none,GUIStyle.none)){if(number==1)game.Enter();else DesignPrototype.Launch();}
+  StudyLettering.Draw(new Rect(r.x+25,r.y+346,r.width-50,60),number==1?"Drawing":"Design",cardTitle.fontSize,hover?new Color(.84f,.56f,.54f):StudyLettering.MenuInk);
+  if(GUI.Button(r,GUIContent.none,GUIStyle.none)){StudyUISound.Play("CLICK");if(number==1)game.Enter();else DesignPrototype.Launch();}
  }
  public void Draw(){
-  Styles();GUI.DrawTexture(new Rect(0,0,1120,900),fade);Fill(new Rect(0,0,1440,28),new Color(.008f,.015f,.019f,.8f));Fill(new Rect(0,865,1440,35),new Color(.008f,.015f,.019f,.8f));
+  Styles();GUI.DrawTexture(new Rect(0,0,page==Page.Cover?720:1120,900),fade);
   if(page==Page.Cover){
-   Text(88,75,850,32,"A F T E R   H O U R S    /    A N   A R T   S C H O O L   N I G H T",kicker);
-   Text(82,239,850,270,"UNFINISHED\nSTUDY",hero);
-   Fill(new Rect(92,534,63,2),new Color(.75f,.49f,.27f));Text(92,563,780,48,"Two assignments. One last night.",body);
-   if(Link(new Rect(92,660,380,66),"CHOOSE AN ASSIGNMENT    →"))ShowAssignments();
-   Text(94,741,420,30,"ENTER TO BEGIN",kicker);
-   if(GUI.Button(new Rect(92,809,130,30),"LEAVE",kicker))Application.Quit();
-   Text(1170,778,220,45,"02:00 AM",cardTitle);Text(1174,832,210,30,"BEFORE THE DEADLINE",kicker);
-  }else{
+   if(titleImage){var old=GUI.color;GUI.color=StudyHandPaintedUI.PaintTint;GUI.DrawTexture(CoverTitleRect,titleImage,ScaleMode.ScaleToFit);GUI.color=old;}
+   else if(!StudyHandPaintedUI.Word(CoverTitleRect,"UNFINISHED STUDY",Color.white))StudyInterface.Heading(new Rect(54,40,360,160),"Unfinished\nStudy",48);
+   if(Link(new Rect(56,655,250,65),"BEGIN"))ShowAssignments();
+   if(StudyInterface.Button(new Rect(56,735,250,52),"SETTINGS"))page=Page.Settings;
+   if(StudyInterface.Button(new Rect(56,797,250,52),"QUIT"))Application.Quit();
+  }else if(page==Page.Assignments){
    Fill(new Rect(0,28,1440,837),new Color(.011f,.023f,.027f,.63f));
-   Text(94,66,700,30,"TONIGHT'S ASSIGNMENTS",kicker);Text(90,106,1100,85,"Where will you begin?",section);Text(96,188,1050,35,"Both studios are open. Choose either one.",body);
-   Assignment(new Rect(94,254,606,550),1,"Unfinished Study","Look up. Remember. Draw.",drawingImage);
-   Assignment(new Rect(740,254,606,550),2,"The Critique","Finish your model. Don't get caught.",designImage);
-   if(GUI.Button(new Rect(94,828,250,30),"← BACK TO COVER   [ESC]",kicker))ShowCover();
+   Assignment(new Rect(94,222,606,435),1,"Drawing","",drawingImage);
+   Assignment(new Rect(740,222,606,435),2,"Design","",designImage);
+   if(StudyInterface.Button(new Rect(94,780,250,52),"BACK"))ShowCover();
+  }else{
+   StudyInterface.Background();StudyInterface.Label(new Rect(112,138,550,30),"UNFINISHED STUDY",true);StudyInterface.Heading(new Rect(106,180,650,110),"Settings");
+   StudyInterface.Volume(new Rect(112,325,430,70));
+   StudyInterface.Label(new Rect(112,438,550,32),"CHAPTER CONTROLS",true);
+   if(StudyInterface.Button(new Rect(112,486,300,50),"DRAWING",!designControls))designControls=false;
+   if(StudyInterface.Button(new Rect(460,486,300,50),"DESIGN",designControls))designControls=true;
+   // Keep settings concise; the full control sheet is available while paused.
+   StudyInterface.Label(new Rect(112,565,560,36),designControls?"SHIFT · Sprint     C / CTRL · Crouch":"MOUSE · Aim     SPACE / LMB · Draw",true);
+   StudyInterface.Label(new Rect(112,611,560,36),designControls?"E · Interact     TAB · Sketchbook":"WASD · Move     ESC · Pause",true);
+   if(StudyInterface.Button(new Rect(112,705,520,62),"BACK"))page=Page.Cover;
   }
   if(transition>0)Fill(new Rect(0,0,1440,900),new Color(.01f,.02f,.025f,transition));
  }

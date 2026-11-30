@@ -1,0 +1,14 @@
+{
+  "SkeletonHit": {
+    "seconds": 1.5,
+    "peak_dbfs": -2.05,
+    "rms_dbfs": -19.49,
+    "sha256": "84a66f6ec33b60055f9443c679adb53297dcb61966b4841283378f681db8667a"
+  },
+  "ProfessorHit": {
+    "seconds": 1.5,
+    "peak_dbfs": -2.05,
+    "rms_dbfs": -18.69,
+    "sha256": "f4880188d36d6aa49c82d94825c8d866756ab34e260590dd49406156753f8516"
+  }
+}

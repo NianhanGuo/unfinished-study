@@ -1,0 +1,8 @@
+Interface Sounds 1.0 by Kenney — CC0.
+Source: https://kenney.nl/assets/interface-sounds
+Downloaded from: https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip
+Click.ogg = click_003.ogg
+Back.ogg = back_001.ogg
+Paper.ogg = scratch_001.ogg
+Tick.ogg = tick_001.ogg
+Original audio retained; playback pitch and volume adjusted in StudyUISound.

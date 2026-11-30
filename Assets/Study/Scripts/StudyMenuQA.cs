@@ -14,9 +14,21 @@ public class StudyMenuQA:MonoBehaviour {
   Check(g.frontEnd.page==StudyFrontEnd.Page.Cover&&!g.board.gameObject.activeSelf,"Cover starts with cinematic view and no player board");
   Vector3 camera=g.eye.transform.position,player=g.body.transform.position;yield return Shot("01-Cover");Plate(g.eye,"MenuDrawing");
   yield return new WaitForSeconds(4);Check(Vector3.Distance(camera,g.eye.transform.position)>.25f,"Cover camera visibly orbits the studio");Check(Vector3.Distance(player,g.body.transform.position)<.001f,"Cover camera does not move gameplay body");yield return Shot("02-Cover-orbit");
+  // Sample a full orbit period and reserve the skeleton's projected head/torso silhouette.
+  bool clearTitle=true;float minimumGap=999;
+  for(int sample=0;sample<120;sample++){
+   g.frontEnd.Tick(1);var bounds=new Bounds(g.skeletons[0].skull.position,Vector3.zero);
+   foreach(var r in g.skeletons[0].GetComponentsInChildren<Renderer>())if(r.enabled)bounds.Encapsulate(r.bounds);
+   Vector2 min=Vector2.one*99999,max=Vector2.one*-99999;
+   for(int corner=0;corner<8;corner++){Vector3 v=bounds.center+Vector3.Scale(bounds.extents,new Vector3((corner&1)==0?-1:1,(corner&2)==0?-1:1,(corner&4)==0?-1:1));var view=g.eye.WorldToViewportPoint(v);if(view.z>0){var p=new Vector2(view.x*1440,(1-view.y)*900);min=Vector2.Min(min,p);max=Vector2.Max(max,p);}}
+   var silhouette=Rect.MinMaxRect(min.x-20,min.y-20,max.x+20,max.y+20);clearTitle&=!StudyFrontEnd.CoverTitleRect.Overlaps(silhouette);
+   minimumGap=Mathf.Min(minimumGap,Mathf.Max(silhouette.yMin-StudyFrontEnd.CoverTitleRect.yMax,silhouette.xMin-StudyFrontEnd.CoverTitleRect.xMax));
+  }
+  Check(clearTitle,"Title clears the front skeleton silhouette across a full 120-second orbit (20 px safety margin); gap="+minimumGap.ToString("F1"));
+  yield return Shot("02b-Cover-title-clearance");
   g.frontEnd.ShowAssignments();yield return new WaitForSeconds(.3f);yield return Shot("03-Assignments");Check(g.frontEnd.page==StudyFrontEnd.Page.Assignments,"Separate assignment selection page opens");
   g.frontEnd.ShowCover();Check(g.frontEnd.page==StudyFrontEnd.Page.Cover,"Assignment page returns to cover");
-  g.Enter();yield return null;Check(!g.frontEnd.Presenting&&g.intro.Visible&&g.phase==StudyGame.Phase.Reading,"Drawing opens its short physical note");
+  g.Enter();yield return null;Check(!g.frontEnd.Presenting&&StudyNoteLettering.Ready&&g.phase==StudyGame.Phase.Reading,"Drawing opens its handwritten assignment briefing");
   Check(g.eye.transform.localPosition.y>1.5f&&g.eye.transform.localPosition.y<1.7f&&Mathf.Abs(g.eye.transform.localPosition.x)<.01f,"Drawing restores first-person camera pose");
   Check(g.headlamp.intensity>0&&!GameObject.Find("Cover / cinematic lighting"),"Cover light rig is disabled and player lamp restored");
   yield return Shot("04-Drawing-note");g.StartStudy();yield return null;Check(g.board.gameObject.activeSelf&&g.phase==StudyGame.Phase.Playing,"Drawing gameplay remains available");

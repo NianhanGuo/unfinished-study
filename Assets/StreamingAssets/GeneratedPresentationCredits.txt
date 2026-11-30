@@ -1,0 +1,3 @@
+Unfinished Study — generated presentation assets, November 2026
+
+BloodiedNotebook.png, BloodLettering.png , Canvas_Albedo.png and Neck_Albedo.png were created with the built-in OpenAI image generation tool for this project. PNGs are copied unmodified from the generated originals. The UI glyph measurement JSON contains only atlas coordinates. Generation prompts are preserved in Character-review-2026-11-18. No external typeface was substituted for the generated UI lettering. Earlier title, portfolio art and third-party credits remain in the project.

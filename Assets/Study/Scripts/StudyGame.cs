@@ -10,29 +10,52 @@ public class StudyGame : MonoBehaviour {
  public float memory,observation,elapsed;public int selected=-1,tutorial;public bool drawing,hasDrawn;
  [NonSerialized]public bool automation,automatedDraw;
  public StudyIntro intro;public StudySoundscape soundscape;public StudyFrontEnd frontEnd;
+ public StudyJumpscare jumpscare;
+ public readonly StudyCameraMotion cameraMotion=new StudyCameraMotion();
+ public readonly StudyPauseMenu pauseMenu=new StudyPauseMenu();
+ readonly System.Collections.Generic.List<AudioSource> pausedAudio=new System.Collections.Generic.List<AudioSource>();
  public bool Marking{get;private set;} public float Lower=>lower;
  public static StudyGame Instance;
- float observationLostAt;float yaw,pitch,lower,endTime,footTime,startTime,flashTime,lastProgress,black;bool lightsOn,ruined;int lookedAt=-1;
- AudioSource pencil,room;GUIStyle small,label,heading,large,serifSmall,story,titleStyle;Texture2D pixel,titleShade;readonly Color ivory=new Color(.84f,.81f,.71f),ochre=new Color(.68f,.34f,.24f);
- void Awake(){Instance=this;}
+ float observationLostAt;float yaw,pitch,lower,endTime,startTime,flashTime,lastProgress;bool lightsOn,ruined;int lookedAt=-1;
+ AudioSource pencil,room;GUIStyle small,label,heading,large,serifSmall,story,titleStyle;Texture2D pixel,titleShade;readonly Color ivory=new Color(.84f,.81f,.71f),ochre=StudyInterface.Blood;
+ void Awake(){Instance=this;StudyInterface.LoadVolume();}
  void Start(){
+  gameObject.AddComponent<StudySurfaceRelief>().Build();
+  gameObject.AddComponent<StudyFabricRelief>().Build();
+  gameObject.AddComponent<StudyPlasterBust>().Build(this);
+  headlamp.shadowNormalBias=.005f;headlamp.shadowBias=.02f;
+  gameObject.AddComponent<StudyHorrorDressing>().Drawing(this);
+  gameObject.AddComponent<StudyRoomPatina>().Build(false);
   pixel=Texture2D.whiteTexture;titleShade=new Texture2D(256,1,TextureFormat.RGBA32,false);for(int i=0;i<256;i++)titleShade.SetPixel(i,0,new Color(.006f,.008f,.009f,.96f*Mathf.Pow(1-i/255f,.72f)));titleShade.wrapMode=TextureWrapMode.Clamp;titleShade.Apply();yaw=body.transform.eulerAngles.y;artwork.Initialize();
   pencil=gameObject.AddComponent<AudioSource>();pencil.clip=pencilClip;pencil.loop=true;pencil.volume=0;pencil.Play();
   room=gameObject.AddComponent<AudioSource>();room.clip=humClip;room.loop=true;room.volume=.08f;room.Play();
   foreach(var s in skeletons)s.Init(this);StudyNavigation.Build();intro=gameObject.AddComponent<StudyIntro>();intro.Initialize(this);soundscape=gameObject.AddComponent<StudySoundscape>();soundscape.Initialize(this);frontEnd=gameObject.AddComponent<StudyFrontEnd>();frontEnd.Initialize(this);Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+  jumpscare=gameObject.AddComponent<StudyJumpscare>();jumpscare.Initialize(eye);
   #if UNITY_EDITOR
+  if(System.IO.File.Exists("CharacterRefineQA.request")){System.IO.File.Delete("CharacterRefineQA.request");new GameObject("Character refinement QA").AddComponent<StudyCharacterRefineQA>();}
+  if(System.IO.File.Exists("DesignPolishQA.request")){System.IO.File.Delete("DesignPolishQA.request");new GameObject("Design polish QA").AddComponent<DesignPolishQA>();}
+  if(System.IO.File.Exists("InterfaceQA.request")){System.IO.File.Delete("InterfaceQA.request");new GameObject("Interface QA").AddComponent<StudyInterfaceQA>();}
+  if(System.IO.File.Exists("RoomQA.request")){System.IO.File.Delete("RoomQA.request");new GameObject("Room materials QA").AddComponent<StudyRoomQA>();}
+  if(System.IO.File.Exists("CreatureQA.request")){System.IO.File.Delete("CreatureQA.request");new GameObject("Creature art and gait QA").AddComponent<StudyCreatureQA>();}
+  if(System.IO.File.Exists("ClassmateQA.request")){System.IO.File.Delete("ClassmateQA.request");new GameObject("Classmate artwork QA").AddComponent<StudyClassmateQA>();}
+  if(System.IO.File.Exists("PlasterQA.request")){System.IO.File.Delete("PlasterQA.request");gameObject.AddComponent<StudyPlasterQA>();}
+  if(System.IO.File.Exists("PlaytestQA.request")){System.IO.File.Delete("PlaytestQA.request");new GameObject("Playtest revision QA runner").AddComponent<StudyPlaytestQA>();}
+  if(System.IO.File.Exists("HorrorArtQA.request")){System.IO.File.Delete("HorrorArtQA.request");new GameObject("Horror art QA runner").AddComponent<StudyHorrorArtQA>();}
+  if(System.IO.File.Exists("JumpscareQA.request")){System.IO.File.Delete("JumpscareQA.request");new GameObject("Capture QA runner").AddComponent<StudyJumpscareQA>();}
   if(System.IO.File.Exists("MenuQA.request")){System.IO.File.Delete("MenuQA.request");new GameObject("Menu QA runner").AddComponent<StudyMenuQA>();}
+  if(System.IO.File.Exists("DesignAudioQA.request")){System.IO.File.Delete("DesignAudioQA.request");new GameObject("Design audio QA runner").AddComponent<DesignAudioQA>();}
   if(System.IO.File.Exists("DesignQA.request")){System.IO.File.Delete("DesignQA.request");new GameObject("Design QA runner").AddComponent<DesignQA>();}
+  if(System.IO.File.Exists("DesignRender.request")){System.IO.File.Delete("DesignRender.request");new GameObject("Design render runner").AddComponent<DesignRenderPreview>();}
   if(System.IO.File.Exists("StudyRegression.request")){System.IO.File.Delete("StudyRegression.request");gameObject.AddComponent<StudyRegression>();}
   if(System.IO.File.Exists("StudyQA.request")){System.IO.File.Delete("StudyQA.request");gameObject.AddComponent<StudyQA>();}
   #endif
   
  }
  public void AimAt(Vector3 p){var d=p-eye.transform.position;yaw=Quaternion.LookRotation(d).eulerAngles.y;pitch=-Mathf.Asin(d.normalized.y)*Mathf.Rad2Deg;}
- public void StartStudy(){if(frontEnd)frontEnd.RestoreForPlay();if(intro)intro.Complete();phase=Phase.Playing;Cursor.lockState=CursorLockMode.Locked;Cursor.visible=false;}
- public void Enter(){if(frontEnd)frontEnd.RestoreForPlay();phase=Phase.Reading;intro.Present();Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}
- void FoldNote(){phase=Phase.Entering;startTime=Time.time;Cursor.lockState=CursorLockMode.Locked;Cursor.visible=false;}
- void Pause(){phase=Phase.Paused;drawing=false;Marking=false;pencil.volume=0;Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}
+ public void StartStudy(){foreach(var audio in pausedAudio)if(audio)audio.UnPause();pausedAudio.Clear();pauseMenu.Reset();if(frontEnd)frontEnd.RestoreForPlay();if(intro)intro.Complete();phase=Phase.Playing;Cursor.lockState=CursorLockMode.Locked;Cursor.visible=false;}
+ public void Enter(){if(frontEnd)frontEnd.RestoreForPlay();phase=Phase.Reading;intro.Complete();board.gameObject.SetActive(false);Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}
+ public void FoldNote(){intro.Present();phase=Phase.Entering;startTime=Time.time;Cursor.lockState=CursorLockMode.Locked;Cursor.visible=false;}
+ public void Pause(){if(phase!=Phase.Playing&&phase!=Phase.Entering)return;pauseMenu.Reset();phase=Phase.Paused;drawing=false;Marking=false;pencil.volume=0;foreach(var audio in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))if(audio.gameObject.scene==gameObject.scene&&audio.isPlaying){pausedAudio.Add(audio);audio.Pause();}Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}
  void OnApplicationFocus(bool f){if(!automation&&!f&&(phase==Phase.Playing||phase==Phase.Entering))Pause();}
  public bool Illuminated(Vector3 p){Vector3 d=p-headlamp.transform.position;return d.magnitude<headlamp.range&&Vector3.Angle(headlamp.transform.forward,d)<headlamp.spotAngle*.44f&&!Physics.Linecast(headlamp.transform.position,p,1<<8);}
  public int GetObserved(){int target=FindSubject(true,true);return target>=0&&subjects[target].progress<1?target:-1;}
@@ -49,14 +72,19 @@ public class StudyGame : MonoBehaviour {
   }
   return result;
  }
- public void Finish(bool success){
+ public void Finish(bool success,StudySkeleton attacker=null){
   if(phase!=Phase.Playing)return;phase=success?Phase.Won:Phase.Lost;endTime=Time.time;drawing=false;Marking=false;pencil.volume=0;ruined=false;lightsOn=false;
   foreach(var s in skeletons)s.Silence();Cursor.lockState=CursorLockMode.None;Cursor.visible=true;room.volume=success?.035f:0;
+  if(!success){
+   if(!attacker){float nearest=float.MaxValue;foreach(var s in skeletons){float d=(s.transform.position-body.transform.position).sqrMagnitude;if(d<nearest){nearest=d;attacker=s;}}}
+   if(board)board.gameObject.SetActive(false);if(deathHand)deathHand.gameObject.SetActive(false);
+   soundscape.SilenceForCapture();if(attacker)jumpscare.Begin(attacker.skull,StudyJumpscare.Kind.Skeleton,automation);
+  }
  }
  void Update(){
-  if(Input.GetKeyDown(KeyCode.Escape)){if(phase==Phase.Playing)Pause();else if(phase==Phase.Paused)StartStudy();}
+  if(Input.GetKeyDown(KeyCode.Escape)){if(phase==Phase.Playing)Pause();else if(phase==Phase.Paused&&!pauseMenu.Back())StartStudy();}
   if(phase==Phase.Title){frontEnd.Tick(Time.unscaledDeltaTime);return;}
-  if(phase==Phase.Reading){if(Input.GetKeyDown(KeyCode.Return))FoldNote();return;}
+  if(phase==Phase.Reading){if(Input.GetKeyDown(KeyCode.Escape)){SceneManager.LoadScene("Studio");return;}if(Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter))FoldNote();return;}
   if(phase==Phase.Entering){float seconds=Time.time-startTime;float t=Mathf.Clamp01(seconds/StudyIntro.Duration);float move=Mathf.SmoothStep(0,1,Mathf.Clamp01((t-.64f)/.36f));eye.fieldOfView=Mathf.Lerp(51,66,move);eye.transform.localRotation=Quaternion.Euler(Mathf.Lerp(4,pitch,move),Mathf.Lerp(-18,0,move),0);headlamp.intensity=Mathf.Lerp(1.2f,3.2f,move);intro.Animate(seconds);if(t>=1||Input.GetKeyDown(KeyCode.Return))StartStudy();return;}
 
   if(phase==Phase.Won||phase==Phase.Lost){Ending();return;}
@@ -65,12 +93,14 @@ public class StudyGame : MonoBehaviour {
   if(!automation){yaw+=Input.GetAxis("Mouse X")*1.65f;if(!drawing)pitch=Mathf.Clamp(pitch-Input.GetAxis("Mouse Y")*1.5f,-60,60);}
   bool wants=automation?automatedDraw:(Input.GetKey(KeyCode.Space)||Input.GetMouseButton(0));drawing=wants&&selected>=0&&subjects[selected].progress<1;
   lower=Mathf.MoveTowards(lower,drawing?1:0,Time.deltaTime*2.7f);body.transform.rotation=Quaternion.Euler(0,yaw,0);
-  eye.transform.localRotation=Quaternion.Euler(Mathf.Lerp(pitch,49,Mathf.SmoothStep(0,1,lower)),0,Mathf.Sin(elapsed)*.12f);
+  Quaternion look=Quaternion.Euler(Mathf.Lerp(pitch,49,Mathf.SmoothStep(0,1,lower)),0,0);
   board.localPosition=Vector3.Lerp(new Vector3(.12f,-.53f,.53f),new Vector3(-.04f,.005f,.66f),lower)+new Vector3(Mathf.Sin(elapsed*1.9f)*.002f,Mathf.Sin(elapsed*1.3f)*.0025f,0);
   board.localRotation=Quaternion.Euler(Mathf.Lerp(-36,-70,lower),0,Mathf.Lerp(-9,-3,lower));
   Vector3 input=automation?Vector3.zero:new Vector3(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical")).normalized;float speed=drawing?.62f:2.3f;
+  Vector3 beforeMove=body.transform.position;
   body.Move((body.transform.TransformDirection(input)*speed+Vector3.down*4)*Time.deltaTime);
-  if(input.sqrMagnitude>.1f){footTime+=Time.deltaTime*speed;eye.transform.localPosition=new Vector3(0,1.58f+Mathf.Sin(footTime*5)*.008f,0);}
+  Vector3 velocity=body.transform.InverseTransformDirection((body.transform.position-beforeMove)/Mathf.Max(Time.deltaTime,.0001f));
+  cameraMotion.Tick(eye,1.58f,look,velocity,body.isGrounded,false,false,drawing?1:GetHovered()>=0?.6f:0,Time.deltaTime);
   if(!drawing&&lower<.12f){int seen=GetObserved();
    if(seen>=0&&subjects[seen].progress<1){
     if(selected!=seen){selected=seen;memory=0;observation=0;}
@@ -89,9 +119,8 @@ public class StudyGame : MonoBehaviour {
  void Ending(){
   float t=Time.time-endTime;
   if(phase==Phase.Lost){
-   if(deathHand){deathHand.gameObject.SetActive(true);deathHand.localPosition=Vector3.Lerp(new Vector3(.6f,-.34f,.56f),new Vector3(.11f,-.17f,.38f),Mathf.SmoothStep(0,1,t/.65f));}
    if(!ruined&&t>.45f){artwork.Ruin(Mathf.Max(0,selected));ruined=true;}
-   board.localRotation=Quaternion.Euler(-67,0,-3-Mathf.Min(t*8,9));black=Mathf.Clamp01((t-.7f)/.55f);
+
   }else{
    lower=Mathf.MoveTowards(lower,0,Time.deltaTime*.8f);board.localPosition=Vector3.Lerp(new Vector3(.12f,-.58f,.53f),new Vector3(-.04f,.005f,.66f),lower);eye.transform.localRotation=Quaternion.Euler(Mathf.Lerp(pitch,49,lower),0,0);
    if(t>.75f&&!lightsOn){lightsOn=true;RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;foreach(var l in ceilingLights)l.intensity=1.35f;RenderSettings.ambientLight=new Color(.18f,.2f,.18f);RenderSettings.fogDensity=.018f;headlamp.intensity=.3f;}
@@ -100,9 +129,9 @@ public class StudyGame : MonoBehaviour {
  }
  void Styles(){if(small!=null)return;small=new GUIStyle(GUI.skin.label){fontSize=17};small.normal.textColor=ivory;label=new GUIStyle(small){fontSize=23};heading=new GUIStyle(small){fontSize=30,font=serif};large=new GUIStyle(heading){fontSize=83};serifSmall=new GUIStyle(heading){fontSize=23,fontStyle=FontStyle.Italic};story=new GUIStyle(label){fontSize=23,wordWrap=true};titleStyle=new GUIStyle(large){fontSize=87};}
  void Fill(Rect r,Color c){GUI.color=c;GUI.DrawTexture(r,pixel);GUI.color=Color.white;}
- void Text(float x,float y,float w,float h,string s,GUIStyle st){GUI.Label(new Rect(x,y,w,h),s,st);}
+ void Text(float x,float y,float w,float h,string s,GUIStyle st){StudyLettering.Draw(new Rect(x,y,w,h),s,st.fontSize,StudyLettering.MenuInk);}
  void Line(Vector2 a,Vector2 b,float width,Color color){Matrix4x4 old=GUI.matrix;GUIUtility.RotateAroundPivot(Mathf.Atan2(b.y-a.y,b.x-a.x)*Mathf.Rad2Deg,a);Fill(new Rect(a.x,a.y,Vector2.Distance(a,b),width),color);GUI.matrix=old;}
- bool Button(float x,float y,float w,string s){Rect r=new Rect(x,y,w,52);bool hover=r.Contains(Event.current.mousePosition);Fill(r,new Color(.12f,.08f,.065f,hover?.8f:.42f));Fill(new Rect(x,y,3,52),ochre);Fill(new Rect(x,y+51,w,1),new Color(.62f,.45f,.32f,hover?.8f:.28f));Text(x+18,y+12,w-25,36,s,label);return GUI.Button(r,"",GUIStyle.none);}
+ bool Button(float x,float y,float w,string s)=>StudyInterface.Button(new Rect(x,y,w,52),s);
  void Key(float x,float y,string key,string action){Fill(new Rect(x,y,80,35),new Color(.84f,.81f,.71f,.1f));Text(x+8,y+5,75,30,key,small);Text(x+96,y+4,400,36,action,small);}
  void Card(float x,float y,int index,bool complete,float scale=1){var tex=complete?artwork.finished[index]:artwork.Pages[index];Fill(new Rect(x+8,y+12,245*scale,330*scale),new Color(0,0,0,.55f));GUI.DrawTexture(new Rect(x,y,245*scale,330*scale),tex,ScaleMode.StretchToFill);}
  void OnGUI(){
@@ -110,57 +139,39 @@ public class StudyGame : MonoBehaviour {
   if(phase==Phase.Title){
    frontEnd.Draw();
   }else if(phase==Phase.Reading){
-   if(Button(453,796,535,"PUT THE NOTE AWAY    [ENTER]"))FoldNote();
+   var command=StudyAssignmentNote.Draw(false);if(command==StudyAssignmentNote.Command.Begin)FoldNote();else if(command==StudyAssignmentNote.Command.Back)SceneManager.LoadScene("Studio");
   }else if(phase==Phase.Entering){
-   Text(95,839,700,30,"ENTER TO SKIP",small);
+   Text(95,839,700,30,"↵",small);
   }else if(phase==Phase.Playing){
-   float uiAlpha=elapsed<60||drawing?1:.55f;
-   Fill(new Rect(36,32,310,152),new Color(.009f,.012f,.013f,.60f*uiAlpha));Text(55,45,310,30,"DUE THIS MORNING",small);
-   for(int i=0;i<3;i++){
-    float y=82+i*31;bool active=selected==i;Color c=active?ochre:ivory;
-    Text(55,y,255,28,(i+1).ToString("00")+"   "+new[]{"SUSPENDED FIGURE","REACHING FIGURE","PLASTER & PEARS"}[i],small);
-    Fill(new Rect(55,y+24,270,2),new Color(.6f,.6f,.5f,.17f));Fill(new Rect(55,y+24,270*subjects[i].progress,2),c);
-   }
+   for(int i=0;i<3;i++){float x=43+i*55;Fill(new Rect(x,43,37,48),new Color(.67f,.64f,.55f,.18f));Fill(new Rect(x,91-48*subjects[i].progress,37,48*subjects[i].progress),subjects[i].progress>=1?ivory:ochre);}
    if(!drawing&&lower<.3f){
     int seen=GetHovered();Fill(new Rect(718,448,4,4),ivory);
-    if(seen>=0){Text(758,421,510,35,subjects[seen].title,heading);
-     Text(758,463,570,40,subjects[seen].progress>=1?(seen==2?"STUDY COMPLETE":"COMPLETE — IT STILL FOLLOWS"):GetObserved()!=seen?"VIEW BLOCKED — MOVE TO SEE THE SUBJECT":memory>0&&observation>=StudyTuning.ObserveSeconds?"REMEMBERED · HOLD SPACE":"OBSERVING — KEEP YOUR LIGHT HERE",small);
-    }
-    if(seen>=0&&subjects[seen].progress<1){
-     float fill=GetObserved()==seen?Mathf.Clamp01(observation/StudyTuning.ObserveSeconds):0;
-     for(int k=0;k<32;k++){float a=k*Mathf.PI*2/32,b=(k+1)*Mathf.PI*2/32;Line(new Vector2(720+Mathf.Cos(a)*15,450+Mathf.Sin(a)*15),new Vector2(720+Mathf.Cos(b)*15,450+Mathf.Sin(b)*15),2,k<fill*32?ochre:new Color(.6f,.6f,.5f,.25f));}
+    if(seen>=0&&subjects[seen].progress<1){float fill=GetObserved()==seen?Mathf.Clamp01(observation/StudyTuning.ObserveSeconds):0;
+     for(int k=0;k<32;k++){float a=k*Mathf.PI/16,b=(k+1)*Mathf.PI/16;Line(new Vector2(720+Mathf.Cos(a)*15,450+Mathf.Sin(a)*15),new Vector2(720+Mathf.Cos(b)*15,450+Mathf.Sin(b)*15),2,k<fill*32?ochre:new Color(.6f,.6f,.5f,.25f));}
+     if(fill>=1&&memory>0){GUI.color=ivory;GUI.DrawTexture(new Rect(696,485,38,38),StudySymbols.Icon("pencil",true));GUI.color=Color.white;Text(742,491,140,32,"SPACE",small);}
     }
     for(int i=0;i<3;i++){
-     if(subjects[i].progress>=1)continue;if(tutorial<2&&i!=0)continue;
-     Vector3 p=eye.WorldToViewportPoint(subjects[i].focus.position+Vector3.up*.6f);
-     if(p.z<=0||p.x<.04f||p.x>.96f||p.y<.15f||p.y>.9f)continue;
-     if(Physics.Linecast(eye.transform.position,subjects[i].focus.position,1<<8))continue;
-     float x=p.x*1440,y=(1-p.y)*900;Fill(new Rect(x-17,y-17,34,30),new Color(.01f,.02f,.02f,.82f));Text(x-10,y-13,60,30,(i+1).ToString("00"),small);
-     if(tutorial==0)Text(x+27,y-14,420,35,"LOOK HERE · TEACHING SKELETON",small);
+     if(subjects[i].progress>=1||tutorial<2&&i!=0)continue;Vector3 p=eye.WorldToViewportPoint(subjects[i].focus.position+Vector3.up*.6f);
+     if(p.z<=0||p.x<.04f||p.x>.96f||p.y<.15f||p.y>.9f||Physics.Linecast(eye.transform.position,subjects[i].focus.position,1<<8))continue;
+     float x=p.x*1440,y=(1-p.y)*900;Fill(new Rect(x-17,y-17,34,30),new Color(.01f,.02f,.02f,.6f));Text(x-10,y-13,60,30,(i+1).ToString("00"),small);
     }
    }
    if(drawing&&selected>=0){
-    Fill(new Rect(1030,545,370,220),new Color(.01f,.012f,.012f,.86f));Text(1051,563,330,35,"STUDY "+(selected+1).ToString("00"),heading);
-    Text(1051,609,330,38,artwork.Stage(subjects[selected].progress)+"   "+Mathf.FloorToInt(subjects[selected].progress*100)+"%",label);
-    Fill(new Rect(1051,655,325,7),new Color(.6f,.6f,.5f,.2f));Fill(new Rect(1051,655,325*subjects[selected].progress,7),ochre);
-    Text(1051,681,330,30,"MEMORY   "+memory.ToString("0.0")+" s",small);
-    for(int j=0;j<5;j++)Fill(new Rect(1051+j*66,719,56,5),j<memory?ochre:new Color(.5f,.5f,.45f,.2f));
+    Fill(new Rect(1100,680,250,4),new Color(.5f,.5f,.45f,.25f));Fill(new Rect(1100,680,250*subjects[selected].progress,4),ochre);
+    for(int j=0;j<5;j++)Fill(new Rect(1100+j*51,708,39,4),j<memory?ivory:new Color(.5f,.5f,.45f,.2f));
+    if(memory<=0){GUI.color=ivory;GUI.DrawTexture(new Rect(1200,740,50,50),StudySymbols.Icon("eye",true));GUI.color=Color.white;}
    }
-   string hint=tutorial==0?"01   AIM YOUR LIGHT AT THE SKELETON AND KEEP LOOKING":drawing?(memory>0?"HOLD SPACE TO KEEP DRAWING · RELEASE TO LOOK UP":"MEMORY EMPTY — RELEASE SPACE AND OBSERVE AGAIN"):selected>=0&&subjects[selected].progress>=1?"STUDY COMPLETE · FIND THE NEXT NUMBERED SUBJECT":memory>0?"FORM REMEMBERED — HOLD SPACE TO DRAW":"KEEP LOOKING AT A SUBJECT TO REMEMBER ITS FORM";
-   Fill(new Rect(250,811,940,52),new Color(.009f,.01f,.011f,.82f));Text(272,826,940,36,hint,small);
-   if(tutorial==2&&!drawing)Text(440,750,900,40,"Keep checking behind you when you lower your eyes.",serifSmall);
   }else if(phase==Phase.Paused){
-   Fill(new Rect(0,0,1440,900),new Color(.01f,.02f,.02f,.85f));Text(90,170,1000,120,"Hold your breath.",large);
-   Key(94,350,"WASD","Move through the studio");Key(94,398,"MOUSE","Aim your headlamp");Key(94,446,"SPACE","Hold to draw · Release to look up");
-   if(Button(94,558,345,"RETURN TO THE ROOM [ESC]"))StartStudy();if(Button(94,631,345,"CHOOSE ASSIGNMENT"))SceneManager.LoadScene("Studio");
+   var command=pauseMenu.Draw(false);if(command==StudyPauseMenu.Command.Resume)StartStudy();else if(command==StudyPauseMenu.Command.Assignments)SceneManager.LoadScene("Studio");
   }else if(phase==Phase.Lost){
-   float t=Time.time-endTime;Fill(new Rect(0,0,1440,900),new Color(.006f,.01f,.01f,black));
-   if(t>1.8f){Text(90,95,800,35,"THE WHEELS HAVE STOPPED.",small);Text(83,245,900,210,"An unfinished\nstudy.",large);Text(92,490,700,70,"You left something out of the light.",serifSmall);
+   if(jumpscare&&jumpscare.Active)return;
+   float t=Time.time-endTime;StudyInterface.Background();
+   if(t>1.8f){StudyInterface.Heading(new Rect(85,245,750,200),"Unfinished.",74);
     Matrix4x4 m=GUI.matrix;GUIUtility.RotateAroundPivot(-8,new Vector2(1080,460));Card(900,170,Mathf.Max(0,selected),false,1.35f);GUI.matrix=m;
-    if(Button(94,620,330,"TRY AGAIN     [R]"))SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);if(Button(94,689,330,"LEAVE THE STUDIO"))Application.Quit();}
+    if(Button(94,620,330,"RETRY"))SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);if(Button(94,689,330,"QUIT"))Application.Quit();}
   }else if(phase==Phase.Won){
    float t=Time.time-endTime;if(t>3.0f){float fade=Mathf.Clamp01(t-3);Fill(new Rect(0,0,1440,900),new Color(.014f,.024f,.024f,.9f*fade));
-    Text(92,65,1200,110,"Nothing left to draw.",large);Text(99,170,1000,45,"In the light, they were only bones.",serifSmall);
+    Text(92,65,1200,110,"Nothing left to draw.",large);
     for(int i=0;i<3;i++)Card(210+i*365,260+(1-fade)*120,i,true,1.08f);
     Text(210,640,1040,50,"03 / 03 STUDIES COMPLETE                                      "+TimeSpan.FromSeconds(elapsed).ToString(@"mm\:ss"),small);
     if(Button(375,750,310,"RETURN TO THE STUDIO"))SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);if(Button(730,750,290,"LEAVE"))Application.Quit();}

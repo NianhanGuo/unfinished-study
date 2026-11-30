@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 public class StudyRegression:MonoBehaviour {
  StudyGame g;readonly List<string> results=new List<string>();
- void Check(bool ok,string name){results.Add((ok?"PASS ":"FAIL ")+name);File.WriteAllLines("StudyRegression.results",results);}
+ void Check(bool ok,string name){results.Add((ok?"PASS ":"FAIL ")+name);if(!ok)results.Add("DETAIL phase="+g.phase+" position="+g.body.transform.position+" eye="+g.eye.transform.position+" observed="+g.GetObserved()+" selected="+g.selected+" memory="+g.memory);File.WriteAllLines("StudyRegression.results",results);}
  void Place(Vector3 p){g.body.enabled=false;g.body.transform.position=p;g.body.enabled=true;Physics.SyncTransforms();}
  IEnumerator Start(){
   g=GetComponent<StudyGame>();g.automation=true;Application.runInBackground=true;
@@ -46,6 +46,25 @@ public class StudyRegression:MonoBehaviour {
   var route=StudyNavigation.Path(new Vector3(0,0,-.5f),new Vector3(0,0,-6.5f),new Vector3(0,0,-3.5f),1.7f);
   bool avoids=route.Count>0;foreach(var point in route)if(Vector3.Distance(point,new Vector3(0,0,-3.5f))<1.7f||Physics.CheckBox(point+Vector3.up,new Vector3(.34f,.8f,.34f),Quaternion.identity,1<<8))avoids=false;
   Check(avoids,"Flank route avoids player center and furniture");
+  // Exercise the real controller and audio update in an isolated floor lane.
+  foreach(var s in g.skeletons)s.enabled=false;
+  var floor=GameObject.CreatePrimitive(PrimitiveType.Cube);floor.layer=8;floor.transform.position=new Vector3(102,-.25f,100);floor.transform.localScale=new Vector3(12,.5f,8);
+  var blocker=GameObject.CreatePrimitive(PrimitiveType.Cube);blocker.layer=8;blocker.transform.position=new Vector3(103.5f,1.5f,100);blocker.transform.localScale=new Vector3(.3f,3,6);
+  Place(new Vector3(100,0,100));yield return null;yield return new WaitForSeconds(.4f);int steps=g.soundscape.PlayerStepStarts;
+  yield return new WaitForSeconds(.4f);Check(g.soundscape.PlayerStepStarts==steps&&!g.soundscape.FootstepsPlaying,"Drawing standing still produces no player footsteps");
+  bool clips=true;for(int i=1;i<=4;i++){var clip=Resources.Load<AudioClip>("DesignAudio/Step"+i);clips&=clip&&clip.length>.25f&&clip.length<.5f;}Check(clips,"Drawing uses the same four recorded wooden shoe contacts as Design");
+  for(int i=0;i<25;i++){g.body.Move(Vector3.right*.08f+Vector3.down*.04f);yield return null;}
+  Check(g.soundscape.PlayerStepStarts>steps&&g.soundscape.FootstepsPlaying,"Actual Drawing controller travel triggers a wooden footstep");
+  g.Pause();steps=g.soundscape.PlayerStepStarts;yield return new WaitForSeconds(.4f);Check(!g.soundscape.FootstepsPlaying&&g.soundscape.PlayerStepStarts==steps,"Pause stops Drawing footsteps without adding contacts");
+  g.StartStudy();yield return new WaitForSeconds(.1f);Check(!g.soundscape.FootstepsPlaying,"Resume does not replay a stale shoe contact");
+  for(int i=0;i<40;i++){g.body.Move(Vector3.right*.08f+Vector3.down*.04f);yield return null;}steps=g.soundscape.PlayerStepStarts;
+  for(int i=0;i<40;i++){g.body.Move(Vector3.right*.08f+Vector3.down*.04f);yield return null;}
+  Check(g.soundscape.PlayerStepStarts==steps,"Pushing the real controller against a wall creates no additional footsteps");
+  Place(new Vector3(100,0,102));yield return null;Check(g.soundscape.PlayerStepStarts==steps,"Teleporting the Drawing player does not count as walking");
+  for(int i=0;i<25;i++){g.body.Move(Vector3.right*.08f+Vector3.down*.04f);yield return null;}
+  Check(g.soundscape.FootstepsPlaying,"A new walk restarts footstep playback after pause and relocation");
+  g.Finish(false,rear);steps=g.soundscape.PlayerStepStarts;yield return new WaitForSeconds(.1f);Check(!g.soundscape.FootstepsPlaying&&g.soundscape.PlayerStepStarts==steps,"Skeleton capture silences player footsteps before the jumpscare");
+  Destroy(floor);Destroy(blocker);
   results.Add("DONE");File.WriteAllLines("StudyRegression.results",results);UnityEditor.EditorApplication.isPlaying=false;
  }
 }

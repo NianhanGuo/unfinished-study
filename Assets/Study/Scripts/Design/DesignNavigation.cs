@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 public static class DesignNavigation {
- const int W=21,H=27;static bool[] blocked;
- static Vector3 Position(int n)=>new Vector3(n%W-10,4.7f,n/W-13);
- static int Node(Vector3 p)=>Mathf.Clamp(Mathf.RoundToInt(p.z)+13,0,H-1)*W+Mathf.Clamp(Mathf.RoundToInt(p.x)+10,0,W-1);
+ const int W=17,H=21;static bool[] blocked;
+ static Vector3 Position(int n)=>new Vector3(n%W-8,4.7f,n/W-10);
+ static int Node(Vector3 p)=>Mathf.Clamp(Mathf.RoundToInt(p.z)+10,0,H-1)*W+Mathf.Clamp(Mathf.RoundToInt(p.x)+8,0,W-1);
  public static void Build(){Physics.SyncTransforms();blocked=new bool[W*H];for(int i=0;i<blocked.Length;i++)blocked[i]=Physics.CheckBox(Position(i),new Vector3(.65f,.35f,.65f),Quaternion.identity,DesignPrototype.SolidMask);}
  public static List<Vector3> Path(Vector3 a,Vector3 b){
   if(blocked==null)Build();int start=Node(a),goal=Node(b);if(blocked[goal]){float best=float.MaxValue;for(int i=0;i<blocked.Length;i++)if(!blocked[i]){float d=(Position(i)-b).sqrMagnitude;if(d<best){goal=i;best=d;}}}

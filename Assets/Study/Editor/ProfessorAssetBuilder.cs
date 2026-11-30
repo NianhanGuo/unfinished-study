@@ -35,7 +35,7 @@ public static class ProfessorAssetBuilder {
   Color c=Color.white;float smooth=.25f,metal=0;
   switch(name){
    case "Skin":c=new Color(.8f,.8f,.8f);smooth=.22f;m.mainTexture=AssetDatabase.LoadAssetAtPath<Texture2D>(Source+"ProfessorSkin_BaseColor.png");m.SetTexture("_BumpMap",AssetDatabase.LoadAssetAtPath<Texture2D>(Source+"ProfessorSkin_Normal.png"));m.EnableKeyword("_NORMALMAP");m.SetFloat("_BumpScale",.5f);m.SetTexture("_MetallicGlossMap",AssetDatabase.LoadAssetAtPath<Texture2D>(Source+"ProfessorSkin_Surface.png"));m.EnableKeyword("_METALLICGLOSSMAP");m.SetFloat("_GlossMapScale",1);break;
-   case "SkinDetail":c=new Color(.416f,.344f,.288f);smooth=.18f;break;
+   case "SkinDetail":c=new Color(.372f,.348f,.312f);smooth=.20f;m.SetTexture("_BumpMap",AssetDatabase.LoadAssetAtPath<Texture2D>(Source+"ProfessorSkin_Normal.png"));m.EnableKeyword("_NORMALMAP");m.SetFloat("_BumpScale",.5f);break;
    case "Lips":c=new Color(.33f,.27f,.24f);smooth=.3f;break;
    case "Crease":c=new Color(.075f,.033f,.028f);break;
    case "Sclera":c=new Color(.35f,.34f,.31f);smooth=.28f;break;

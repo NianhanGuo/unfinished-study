@@ -24,3 +24,25 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
 OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Background track: horror.wav supplied by the project owner. No public-domain license is asserted. Other asset sources are documented in 素材来源.md shipped with the source project.
+
+
+Classical plaster cast — 10 November 2026
+Marble Bust 01 by Rico Cilliers / Poly Haven, CC0-1.0.
+https://polyhaven.com/a/marble_bust_01
+https://polyhaven.com/license
+Adapted in Blender: tabletop scale, lower-rim damage and casting unevenness. Original carving normals and occlusion retained; matte chalk-plaster shader replaces marble finish.
+
+
+Classmate anatomy — 16 November 2026
+MakeHuman Community core graphical assets, CC0.
+https://www.makehumancommunity.org/about/license.html
+Adapted into three fictional adult art students; authored garments, hair, materials and 47-bone runtime deformation.
+See ClassmateCredits.txt for source links and the retained asset license.
+Professor creature torso, appendages, neck geometry, textures and movement in this revision were authored for Unfinished Study.
+# Recorded Design audio revision, 16 November 2026
+# StarNinjas (16 Monster Growls), AntumDeluge (Scrapes), and Joao_Janz
+# (Wooden Chair Dragged Across Floor 2_1): CC0-1.0. Full source links,
+# modifications and license details are in DesignRecordedAudioCredits.txt.
+
+
+17 November 2026 movement-audio revision: mikeask (Steps in wood floor), CC0-1.0. End cues use existing laleksic and AlterKartoffelsack CC0 recordings. See DesignMovementAudioCredits.txt for source links and edits.
