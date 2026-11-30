@@ -10,13 +10,29 @@ using System.IO;
   if(!File.Exists("StudyCommand.txt"))return;
   string cmd=File.ReadAllText("StudyCommand.txt").Trim();File.Delete("StudyCommand.txt");
   try{
+   if(cmd=="stop")EditorApplication.isPlaying=false;
    if(cmd=="refresh"){AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);}
    if(cmd=="rebuild")StudioBuilder.Create();
    if(cmd=="build")StudioBuilder.BuildMac();
    if(cmd=="capture")Capture();
-   if(cmd=="qa"){EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("StudyQA.request","run");EditorApplication.isPlaying=true;}
+   if(cmd=="qa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("StudyQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
    File.WriteAllText("StudyCommand.result","OK "+cmd);
   }catch(System.Exception e){File.WriteAllText("StudyCommand.result",e.ToString());Debug.LogException(e);}
+ }
+ static void SetGameSize(){
+  var assembly=typeof(Editor).Assembly;
+  var sizesType=assembly.GetType("UnityEditor.GameViewSizes");
+  var singleton=typeof(ScriptableSingleton<>).MakeGenericType(sizesType);
+  var sizes=singleton.GetProperty("instance").GetValue(null);
+  var group=sizesType.GetMethod("GetGroup").Invoke(sizes,new object[]{GameViewSizeGroupType.Standalone});
+  var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic;
+  var sizeType=assembly.GetType("UnityEditor.GameViewSize");var kind=assembly.GetType("UnityEditor.GameViewSizeType");
+  var ctor=sizeType.GetConstructor(flags,null,new[]{kind,typeof(int),typeof(int),typeof(string)},null);
+  var size=ctor.Invoke(new object[]{System.Enum.ToObject(kind,1),1440,900,"Study QA 1440x900"});
+  group.GetType().GetMethod("AddCustomSize").Invoke(group,new[]{size});
+  int count=(int)group.GetType().GetMethod("GetTotalCount").Invoke(group,null);
+  var view=EditorWindow.GetWindow(assembly.GetType("UnityEditor.GameView"));
+  view.GetType().GetProperty("selectedSizeIndex",flags).SetValue(view,count-1);view.Focus();
  }
  static void Capture(){
   if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().path!="Assets/Study/Studio.unity")EditorSceneManager.OpenScene("Assets/Study/Studio.unity");

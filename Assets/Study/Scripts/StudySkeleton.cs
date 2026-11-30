@@ -11,11 +11,13 @@ public class StudySkeleton : MonoBehaviour {
     public void Silence(){if(wheels)wheels.volume=0;}
     void Update(){
         if(!game || game.phase!=StudyGame.Phase.Playing){Silence();return;}
+        if(GetComponent<StudySubject>().index==1&&!game.hasDrawn){Silence();return;}
         Vector3 point=torso.position+Vector3.up*.25f;
         Vector3 contact=game.body.transform.position-transform.position;contact.y=0;
         if(contact.magnitude<.72f){game.Finish(false);return;}
-        frozen=game.Illuminated(point);wheels.volume=frozen?0:.22f;
+        frozen=game.Illuminated(point);wheels.volume=frozen?0:.13f;
         if(frozen)return;
+        if(!game.hasDrawn&&game.elapsed<15){Silence();return;}
         motion+=Time.deltaTime;
         Vector3 destination=game.body.transform.position;Vector3 d=destination-transform.position;d.y=0;
         float dist=d.magnitude;
