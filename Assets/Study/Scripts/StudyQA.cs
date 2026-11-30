@@ -5,11 +5,11 @@ using System.Collections.Generic;
 using System.IO;
 public class StudyQA:MonoBehaviour {
  StudyGame g;List<string> results=new List<string>();
- void Check(bool ok,string name){string r=(ok?"PASS ":"FAIL ")+name;results.Add(r);Debug.Log(r);File.WriteAllLines("../QA-results-v5.txt",results);}
+ void Check(bool ok,string name){string r=(ok?"PASS ":"FAIL ")+name;results.Add(r);Debug.Log(r);File.WriteAllLines("../QA-results-v6.txt",results);}
  IEnumerator Start(){
   g=GetComponent<StudyGame>();g.automation=true;Application.runInBackground=true;
   yield return new WaitForSeconds(1);yield return Capture("01-Title");
-  Check(g.intro.Visible&&!g.board.gameObject.activeSelf,"Title shows the held paper and hides the drawing board");
+  Check(!g.intro.Visible&&g.board.gameObject.activeSelf,"Title page shows the studio and keeps the task note hidden");
   Check(Resources.Load<AudioClip>("HorrorMusic")!=null&&Resources.Load<AudioClip>("Heartbeat")!=null,"Supplied background music and heartbeat clips load");
   Check(StudySoundscape.RateForDistance(1)>StudySoundscape.RateForDistance(4)&&StudySoundscape.RateForDistance(4)>StudySoundscape.RateForDistance(9),"Heartbeat tempo increases as the nearest skeleton approaches");
   float headMin=float.MaxValue,headMax=float.MinValue,sole=float.MaxValue;
@@ -31,7 +31,10 @@ public class StudyQA:MonoBehaviour {
   AudioSource music=null;foreach(var source in g.GetComponents<AudioSource>())if(source.clip&&source.clip.name=="HorrorMusic"&&source.isPlaying)music=source;
   music.time=music.clip.length-.25f;yield return new WaitForSeconds(3.3f);int loops=0;foreach(var source in g.GetComponents<AudioSource>())if(source.clip&&source.clip.name=="HorrorMusic"&&source.isPlaying&&source.volume>.1f)loops++;
   Check(loops==1,"Supplied music crosses the loop boundary and continues on one active source");
-  g.SendMessage("Enter");yield return new WaitForSeconds(.7f);yield return Capture("01b-Entry");yield return new WaitForSeconds(.6f);yield return Capture("01c-Folding");yield return new WaitForSeconds(2.45f);yield return Capture("01d-Board-out");yield return new WaitForSeconds(.65f);
+  g.SendMessage("Enter");yield return new WaitForSeconds(.7f);yield return Capture("01b-Task-note");
+  Check(g.phase==StudyGame.Phase.Reading&&g.intro.Visible&&!g.board.gameObject.activeSelf,"Start opens a separate readable task note");
+  yield return new WaitForSeconds(1);Check(g.phase==StudyGame.Phase.Reading,"The note waits for the player instead of folding automatically");
+  g.SendMessage("FoldNote");yield return new WaitForSeconds(1.3f);yield return Capture("01c-Folding");yield return new WaitForSeconds(2.45f);yield return Capture("01d-Board-out");yield return new WaitForSeconds(.65f);
   Check(g.phase==StudyGame.Phase.Playing&&!g.intro.Visible&&g.board.gameObject.activeSelf,"Fold and pocket sequence reveals the board and starts play");
   g.StartStudy();g.AimAt(g.subjects[0].focus.position);yield return new WaitForSeconds(1.8f);
   Check(g.selected==0&&g.memory>4.5f,"Aiming at the marked subject fills the observation ring and stores memory");
@@ -63,8 +66,8 @@ public class StudyQA:MonoBehaviour {
   UnityEditor.EditorApplication.isPlaying=false;
  }
  IEnumerator Capture(string name){
-  Directory.CreateDirectory("../PreviewsV5");yield return new WaitForEndOfFrame();
-  var shot=ScreenCapture.CaptureScreenshotAsTexture();File.WriteAllBytes("../PreviewsV5/"+name+".png",shot.EncodeToPNG());Destroy(shot);
+  Directory.CreateDirectory("../PreviewsV6");yield return new WaitForEndOfFrame();
+  var shot=ScreenCapture.CaptureScreenshotAsTexture();File.WriteAllBytes("../PreviewsV6/"+name+".png",shot.EncodeToPNG());Destroy(shot);
  }
 }
 #endif

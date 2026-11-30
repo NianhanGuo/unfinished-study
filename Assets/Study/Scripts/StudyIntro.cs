@@ -16,7 +16,7 @@ public class StudyIntro : MonoBehaviour {
   right=Instantiate(source,root);right.name="Note / right hand";right.localPosition=startRight=new Vector3(.220f,.006f,-.245f);right.localScale=new Vector3(-1,1,1);
   foreach(var t in root.GetComponentsInChildren<Transform>())t.gameObject.layer=9;
   foreach(var r in root.GetComponentsInChildren<Renderer>()){r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;}
-  Present();
+  Complete();
  }
  void Sheet(Transform parent,float x0,float x1,float u0,float u1){
   var mesh=new Mesh();mesh.name="Foldable sheet";float z0=-.26f,z1=.26f;
