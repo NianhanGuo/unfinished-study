@@ -15,7 +15,7 @@ public sealed class DesignImageEffect : MonoBehaviour {
    Graphics.Blit(source,a,material,0);
    material.SetVector("_Blur",new Vector4(1f/a.width,0,0,0));Graphics.Blit(a,b,material,1);
    material.SetVector("_Blur",new Vector4(0,1f/a.height,0,0));Graphics.Blit(b,a,material,1);
-   material.SetTexture("_Bloom",a);material.SetFloat("_Style",style);material.SetMatrix("_InvProjection",eye.projectionMatrix.inverse);
+   material.SetTexture("_Bloom",a);material.SetFloat("_Style",style);material.SetFloat("_GrainStrength",0);material.SetMatrix("_InvProjection",eye.projectionMatrix.inverse);
    Graphics.Blit(source,destination,material,2);
   } finally {RenderTexture.ReleaseTemporary(a);RenderTexture.ReleaseTemporary(b);}
  }

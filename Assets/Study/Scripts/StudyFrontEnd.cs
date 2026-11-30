@@ -38,10 +38,15 @@ public class StudyFrontEnd:MonoBehaviour {
  void Text(float x,float y,float w,float h,string value,GUIStyle style){StudyLettering.Draw(new Rect(x,y,w,h),value,style.fontSize,StudyLettering.MenuInk);}
  bool Link(Rect r,string label)=>StudyInterface.Button(r,label);
  void Assignment(Rect r,int number,string name,string subtitle,Texture2D image){
-  bool hover=r.Contains(Event.current.mousePosition);Fill(new Rect(r.x-1,r.y-1,r.width+2,r.height+2),hover?new Color(.64f,.20f,.15f,1):new Color(.47f,.105f,.065f,.45f));Fill(r,new Color(.027f,.042f,.046f,.98f));
+  bool hover=r.Contains(Event.current.mousePosition);
+  float border=hover?3:1;
+  Fill(new Rect(r.x-border,r.y-border,r.width+border*2,r.height+border*2),hover?new Color(.86f,.29f,.22f,1):new Color(.49f,.18f,.14f,.65f));
+  Fill(r,hover?new Color(.095f,.043f,.040f,1):new Color(.027f,.042f,.046f,.98f));
   if(image)GUI.DrawTexture(new Rect(r.x,r.y,r.width,310),image,ScaleMode.ScaleAndCrop);
   Fill(new Rect(r.x,r.y+276,r.width,34),new Color(.025f,.04f,.04f,.42f));
-  StudyLettering.Draw(new Rect(r.x+25,r.y+346,r.width-50,60),number==1?"Drawing":"Design",cardTitle.fontSize,hover?new Color(.84f,.56f,.54f):StudyLettering.MenuInk);
+  var label=new Rect(r.x+25,r.y+330,r.width-50,85);
+  if(!StudyHandPaintedUI.ChapterTitle(label,name,hover))StudyLettering.Draw(label,name,cardTitle.fontSize,Color.white);
+  if(hover)StudyHandPaintedUI.Stroke(new Rect(r.x+26,r.yMax-12,r.width-52,5),new Color(.86f,.29f,.22f,.95f));
   if(GUI.Button(r,GUIContent.none,GUIStyle.none)){StudyUISound.Play("CLICK");if(number==1)game.Enter();else DesignPrototype.Launch();}
  }
  public void Draw(){

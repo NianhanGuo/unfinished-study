@@ -1,5 +1,5 @@
 Shader "Study/DesignGrade" {
- Properties { _MainTex("Image",2D)="white"{} _GrainStrength("Grain strength",Range(0,1))=1 }
+ Properties { _MainTex("Image",2D)="white"{} _GrainStrength("Grain strength",Range(0,1))=0 }
  SubShader {
  Cull Off ZWrite Off ZTest Always
  CGINCLUDE
@@ -44,9 +44,7 @@ Shader "Study/DesignGrade" {
   styled=pow(max(styled,0),.94)*1.07;
   c=lerp(c,styled,_Style);
   float vig=smoothstep(.25,.73,length((uv-.5)*float2(1,.8)));c*=1-vig*.18;
-  float2 pixel=floor(uv*abs(1/_MainTex_TexelSize.xy));
-  float grain=frac(sin(dot(pixel+floor(_Time.y*24),float2(12.9898,78.233)))*43758.5453)-.5;
-  c+=grain*.004*_Style*_GrainStrength;
+  // Keep the aged colour grade, but no animated grain over the scene.
   return float4(c,1);
  }
  ENDCG

@@ -39,6 +39,14 @@ public static class StudyHandPaintedUI {
   return true;
  }
  public static bool Key(Rect target,string key){if(!Controls||!keys.TryGetValue(key,out var source))return false;Slice(Controls,source,target,Color.white);return true;}
+ public static bool ChapterTitle(Rect target,string text,bool selected){
+  string id=text.ToUpperInvariant();
+  if(!Words||!labels.TryGetValue(id,out var source))return false;
+  // Keep the authored whole-word brushwork and its natural aspect ratio.
+  // These large chapter labels need stronger ink than secondary menu text.
+  Slice(Words,source,target,selected?new Color(1.18f,.90f,.85f,1):new Color(.94f,.78f,.76f,1));
+  return true;
+ }
  public static void Stroke(Rect target,Color color){Slice(Controls,new Rect(418,948,455,35),target,color,false);}
  public static void Arrow(Rect target,Color color){Slice(Controls,new Rect(125,234,232,90),target,color);}
  public static void SliderThumb(Rect target){Slice(Controls,new Rect(932,921,104,93),target,Color.white);}

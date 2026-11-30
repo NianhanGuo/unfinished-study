@@ -52,6 +52,7 @@ In the pause menu, the **small notebook icon beside Controls** reopens the curre
 
 ## Latest changes
 
+- v0.8.1 removes animated film grain, bypasses screen-space contact shading on the rotating cover, and replaces the chapter-card glyph lettering with complete brush-painted words. Selected cards use brighter ink, a thicker border, and a scratch underline.
 - Movement-driven camera motion: idle breathing and walking sway in both chapters, plus sprint and crouched movement in Design. Crouching changes camera height smoothly. Drawing and working reduce motion; paused and notebook views remain steady.
 - Current scene screenshots for both chapter cards, without baked film grain.
 - Hand-painted interface lettering, taller pause-menu text, and restrained red selection feedback.
