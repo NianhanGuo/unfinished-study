@@ -1,4 +1,8 @@
-Optional asset generators. Run from any directory with Python 3.
+Optional asset generators. Run with Python 3 from any directory.
+Dependencies: numpy, scipy, scikit-image, Pillow.
 
-Install numpy scikit-image Pillow, then run sculpt.py or sketch_paths.py.
-The generated assets are already included; Python is not required to play or build.
+- sculpt.py: creates skull, jaw, portrait and palm OBJ meshes.
+- sketch_paths.py: creates blank paper and procedural fallback studies.
+- trace_charcoal.py: reads ArtV3 charcoal images and creates length-weighted drawing paths for the game. Run this after sketch_paths.py so the final strokeBook.json describes the charcoal sources.
+
+All generated assets are included. No Python is required to play or build in Unity.

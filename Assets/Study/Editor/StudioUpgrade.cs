@@ -19,6 +19,7 @@ public static class StudioUpgrade {
  static void Imports(){
   foreach(string name in new[]{"Floor","Oak","Plaster"}){var path=art+name+"_normal.jpg";var ti=AssetImporter.GetAtPath(path) as TextureImporter;if(ti&&ti.textureType!=TextureImporterType.NormalMap){ti.textureType=TextureImporterType.NormalMap;ti.SaveAndReimport();}}
   for(int i=0;i<3;i++){string path="Assets/Study/Resources/page"+i+".png";var ti=AssetImporter.GetAtPath(path) as TextureImporter;if(ti){ti.npotScale=TextureImporterNPOTScale.None;ti.isReadable=true;ti.textureCompression=TextureImporterCompression.Uncompressed;ti.maxTextureSize=1024;ti.SaveAndReimport();}}
+  for(int i=0;i<3;i++){var ti=AssetImporter.GetAtPath("Assets/Study/ArtV3/charcoal"+i+".png") as TextureImporter;if(ti){ti.isReadable=true;ti.npotScale=TextureImporterNPOTScale.None;ti.textureCompression=TextureImporterCompression.Uncompressed;ti.maxTextureSize=2048;ti.SaveAndReimport();}}
   foreach(string name in new[]{"SkullSculpt","JawSculpt","PortraitSculpt","PalmSculpt"}){var imp=AssetImporter.GetAtPath(art+name+".obj") as ModelImporter;if(imp){imp.globalScale=1;imp.useFileScale=false;imp.importNormals=ModelImporterNormals.Calculate;imp.normalSmoothingAngle=70;imp.SaveAndReimport();}}
  }
  public static void Apply(StudyGame game){
@@ -35,8 +36,8 @@ public static class StudioUpgrade {
    for(int i=0;i<12;i++)for(int row=0;row<2;row++){float theta=(i-5.5f)/11*2;Ball("Individual incisor",enemy.skull,V(Mathf.Sin(theta)*.071f,row==0?-.096f:-.118f,.074f+Mathf.Cos(theta)*.065f),V(.015f,.019f,.024f),ivory);}
    foreach(var tm in enemy.GetComponentsInChildren<TextMesh>())Object.DestroyImmediate(tm.gameObject);
    foreach(var tr in enemy.GetComponentsInChildren<Transform>())if(tr.name.Contains("joint"))tr.localScale*=.78f;
-   enemy.skull.localRotation=Quaternion.Euler(15,0,-11);
-   enemy.leftArm.localRotation=Quaternion.Euler(-17,0,-9);enemy.rightArm.localRotation=Quaternion.Euler(-29,0,8);
+   enemy.skull.localRotation=Quaternion.Euler(5,0,-4);
+   enemy.leftArm.localRotation=Quaternion.Euler(-5,0,-4);enemy.rightArm.localRotation=Quaternion.Euler(-9,0,4);
    var tag=Box("Museum inventory tag",enemy.transform,V(.2f,1.05f,.15f),V(.1f,.06f,.004f),linen);tag.transform.localRotation=Quaternion.Euler(0,0,13);
   }
   game.skeletons[0].transform.position=V(0,0,-.6f);game.skeletons[1].transform.position=V(3.1f,0,5.9f);
@@ -105,6 +106,7 @@ public static class StudioUpgrade {
   for(int i=0;i<3;i++)Finger(rig,"Curled finger",V(.096f+i*.012f,.044f,-.04f-i*.012f),V(.064f+i*.012f,.014f,-.025f-i*.014f),V(.064f+i*.011f,.012f,-.063f-i*.012f),.0085f-i*.0006f);
   var draw=game.gameObject.AddComponent<StudyDrawing>();draw.paper=game.paper;draw.pencilRig=rig;draw.backgrounds=new Texture2D[3];draw.finished=new Texture2D[3];
   for(int i=0;i<3;i++){draw.backgrounds[i]=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Study/Resources/page"+i+".png");draw.finished[i]=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Study/Resources/finished"+i+".png");}
+  draw.charcoalSources=new Texture2D[3];for(int i=0;i<3;i++)draw.charcoalSources[i]=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Study/ArtV3/charcoal"+i+".png");
   game.artwork=draw;
   foreach(var tr in board.GetComponentsInChildren<Transform>())tr.gameObject.layer=9;
   foreach(var r in board.GetComponentsInChildren<Renderer>()){r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;}

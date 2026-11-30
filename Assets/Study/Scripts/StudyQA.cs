@@ -5,10 +5,17 @@ using System.Collections.Generic;
 using System.IO;
 public class StudyQA:MonoBehaviour {
  StudyGame g;List<string> results=new List<string>();
- void Check(bool ok,string name){string r=(ok?"PASS ":"FAIL ")+name;results.Add(r);Debug.Log(r);File.WriteAllLines("../QA-results-v2.txt",results);}
+ void Check(bool ok,string name){string r=(ok?"PASS ":"FAIL ")+name;results.Add(r);Debug.Log(r);File.WriteAllLines("../QA-results-v3.txt",results);}
  IEnumerator Start(){
   g=GetComponent<StudyGame>();g.automation=true;Application.runInBackground=true;
   yield return new WaitForSeconds(1);yield return Capture("01-Title");
+  float headMin=float.MaxValue,headMax=float.MinValue,sole=float.MaxValue;
+  foreach(var mf in g.skeletons[0].GetComponentsInChildren<MeshFilter>()){
+   var rr=mf.GetComponent<Renderer>();if(!rr||rr.sharedMaterial.name!="Aged ivory")continue;
+   bool isHead=mf.transform.IsChildOf(g.skeletons[0].skull);
+   foreach(var v in mf.sharedMesh.vertices){float y=g.skeletons[0].transform.InverseTransformPoint(mf.transform.TransformPoint(v)).y;sole=Mathf.Min(sole,y);if(isHead){headMin=Mathf.Min(headMin,y);headMax=Mathf.Max(headMax,y);}}
+  }
+  float headRatio=(headMax-sole)/(headMax-headMin);Check(headRatio>7&&headRatio<8,"Measured adult body-to-skull height ratio: "+headRatio.ToString("0.00")+" heads (expected 7 to 8)");
   g.StartStudy();g.AimAt(g.subjects[0].focus.position);yield return new WaitForSeconds(1.8f);
   Check(g.selected==0&&g.memory>4.5f,"Aiming at the marked subject fills the observation ring and stores memory");
   Vector3 p=g.skeletons[0].transform.position;yield return new WaitForSeconds(.5f);
@@ -38,8 +45,8 @@ public class StudyQA:MonoBehaviour {
   UnityEditor.EditorApplication.isPlaying=false;
  }
  IEnumerator Capture(string name){
-  Directory.CreateDirectory("../PreviewsV2");yield return new WaitForEndOfFrame();
-  var shot=ScreenCapture.CaptureScreenshotAsTexture();File.WriteAllBytes("../PreviewsV2/"+name+".png",shot.EncodeToPNG());Destroy(shot);
+  Directory.CreateDirectory("../PreviewsV3");yield return new WaitForEndOfFrame();
+  var shot=ScreenCapture.CaptureScreenshotAsTexture();File.WriteAllBytes("../PreviewsV3/"+name+".png",shot.EncodeToPNG());Destroy(shot);
  }
 }
 #endif

@@ -15,6 +15,7 @@ using System.IO;
    if(cmd=="rebuild")StudioBuilder.Create();
    if(cmd=="build")StudioBuilder.BuildMac();
    if(cmd=="capture")Capture();
+   if(cmd=="anatomy")StudyAnatomyPreview.Capture();
    if(cmd=="qa"){SetGameSize();EditorSceneManager.OpenScene("Assets/Study/Studio.unity");File.WriteAllText("StudyQA.request","run");EditorApplication.ExecuteMenuItem("Window/General/Game");EditorApplication.isPlaying=true;}
    File.WriteAllText("StudyCommand.result","OK "+cmd);
   }catch(System.Exception e){File.WriteAllText("StudyCommand.result",e.ToString());Debug.LogException(e);}

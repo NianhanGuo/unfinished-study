@@ -27,7 +27,7 @@ public static class StudioBuilder {
         for(int i=0;i<path.Count;i++){
             Vector3 tangent=path[Mathf.Min(i+1,path.Count-1)]-path[Mathf.Max(0,i-1)];Vector3 normal=Vector3.Cross(tangent.normalized,Vector3.up).normalized;if(normal.sqrMagnitude<.01f)normal=Vector3.right;Vector3 binormal=Vector3.Cross(tangent.normalized,normal);
             for(int j=0;j<sides;j++)verts.Add(path[i]+r*(normal*Mathf.Cos(j*Mathf.PI*2/sides)+binormal*Mathf.Sin(j*Mathf.PI*2/sides)));
-            if(i>0)for(int j=0;j<sides;j++){int a=(i-1)*sides+j,b=(i-1)*sides+(j+1)%sides,c=i*sides+j,d=i*sides+(j+1)%sides;tris.AddRange(new[]{a,c,b,b,c,d});}
+            if(i>0)for(int j=0;j<sides;j++){int a=(i-1)*sides+j,b=(i-1)*sides+(j+1)%sides,c=i*sides+j,d=i*sides+(j+1)%sides;tris.AddRange(new[]{a,b,c,b,d,c});}
         }
         Mesh mesh=new Mesh();mesh.name=n;mesh.SetVertices(verts);mesh.SetTriangles(tris,0);mesh.RecalculateNormals();AssetDatabase.CreateAsset(mesh,root+"/Mesh_"+(meshId++)+".asset");
         GameObject g=new GameObject(n,typeof(MeshFilter),typeof(MeshRenderer));g.transform.SetParent(p,false);g.GetComponent<MeshFilter>().sharedMesh=mesh;g.GetComponent<Renderer>().sharedMaterial=m;return g;
@@ -51,46 +51,105 @@ public static class StudioBuilder {
             Tube("Mandible",h,new List<Vector3>{V(-.13f,-.04f,0),V(-.105f,-.15f,.08f),V(-.055f,-.165f,.15f),V(.055f,-.165f,.15f),V(.105f,-.15f,.08f),V(.13f,-.04f,0)},.026f,m);
         }return h;
     }
+    // Adult study proportions: crown 2.04 m, soles .20 m, skull .25 m.
+    // Landmarks are authored in metres; the stand is not part of body height.
+    static void LongBone(Transform p,string n,Vector3 a,Vector3 b,float radius){
+        Vector3 axis=(b-a).normalized,side=Vector3.Cross(axis,Vector3.forward).normalized;
+        if(side.sqrMagnitude<.01f)side=Vector3.right;
+        Vector3 front=Vector3.Cross(axis,side);var verts=new List<Vector3>();var tris=new List<int>();
+        float[] profile={1.38f,1.6f,1.12f,.8f,.76f,.86f,1.22f,1.5f,1.32f};int sides=12;
+        for(int i=0;i<profile.Length;i++)for(int j=0;j<sides;j++){
+            float t=i/(float)(profile.Length-1),angle=j*Mathf.PI*2/sides;
+            verts.Add(Vector3.Lerp(a,b,t)+front*Mathf.Sin(t*Mathf.PI)*radius*.45f+(side*Mathf.Cos(angle)+front*Mathf.Sin(angle)*.84f)*radius*profile[i]);
+            if(i>0){int v=(i-1)*sides+j,w=(i-1)*sides+(j+1)%sides;tris.AddRange(new[]{v,w,v+sides,w,w+sides,v+sides});}
+        }
+        for(int j=1;j<sides-1;j++){tris.AddRange(new[]{0,j,j+1});int q=(profile.Length-1)*sides;tris.AddRange(new[]{q,q+j+1,q+j});}
+        Mesh mesh=new Mesh();mesh.SetVertices(verts);mesh.SetTriangles(tris,0);mesh.RecalculateNormals();AssetDatabase.CreateAsset(mesh,root+"/Mesh_"+(meshId++)+".asset");
+        var o=new GameObject(n,typeof(MeshFilter),typeof(MeshRenderer));o.transform.SetParent(p,false);o.GetComponent<MeshFilter>().sharedMesh=mesh;o.GetComponent<MeshRenderer>().sharedMaterial=bone;
+    }
+    static List<Vector3> SmoothLoop(Vector3[] controls,int subdivisions=6){
+        var points=new List<Vector3>();for(int i=0;i<controls.Length;i++)for(int j=0;j<subdivisions;j++){
+            Vector3 a=controls[(i+controls.Length-1)%controls.Length],b=controls[i],c=controls[(i+1)%controls.Length],d=controls[(i+2)%controls.Length];float t=j/(float)subdivisions;
+            points.Add(.5f*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t));
+        }return points;
+    }
+    static void IliacBlade(Transform p,int side){
+        Vector3[] edge={V(.032f,.065f,-.035f),V(.064f,.126f,-.068f),V(.118f,.128f,-.075f),V(.164f,.084f,-.054f),V(.173f,.039f,-.012f),V(.134f,-.015f,.019f),V(.097f,-.056f,.03f),V(.06f,-.032f,.018f)};
+        var loop=SmoothLoop(edge);int count=loop.Count,rings=8;var vertices=new List<Vector3>();var triangles=new List<int>();
+        for(int face=0;face<2;face++)for(int r=0;r<rings;r++)for(int i=0;i<count;i++){
+            float t=.025f+r/(float)(rings-1)*.975f;Vector3 v=Vector3.Lerp(V(.092f,.042f,-.05f),loop[i],t);v.z-=Mathf.Sin(t*Mathf.PI)*.028f;v.z+=(face==0?.003f:-.003f);v.x*=side;vertices.Add(v);
+        }
+        for(int face=0;face<2;face++)for(int r=0;r<rings-1;r++)for(int i=0;i<count;i++){
+            int a=face*rings*count+r*count+i,b=face*rings*count+r*count+(i+1)%count,c=a+count,d=b+count;
+            if((face==0)==(side>0))triangles.AddRange(new[]{a,c,b,b,c,d});else triangles.AddRange(new[]{a,b,c,b,d,c});
+        }
+        Mesh mesh=new Mesh();mesh.SetVertices(vertices);mesh.SetTriangles(triangles,0);mesh.RecalculateNormals();AssetDatabase.CreateAsset(mesh,root+"/Mesh_"+(meshId++)+".asset");
+        var g=new GameObject("Iliac blade",typeof(MeshFilter),typeof(MeshRenderer));g.transform.SetParent(p,false);g.GetComponent<MeshFilter>().sharedMesh=mesh;g.GetComponent<MeshRenderer>().sharedMaterial=bone;
+        var rim=new List<Vector3>();for(int i=0;i<26;i++){Vector3 v=loop[i];v.x*=side;rim.Add(v);}Tube("Iliac crest",p,rim,.0065f,bone);
+        var opening=SmoothLoop(new[]{V(side*.12f,-.035f,.025f),V(side*.125f,-.086f,.06f),V(side*.075f,-.127f,.09f),V(side*.024f,-.103f,.092f),V(side*.042f,-.05f,.077f)});opening.Add(opening[0]);Tube("Obturator ring",p,opening,.0095f,bone);
+    }
     static Transform Arm(Transform torso,int side){
-        Transform arm=Group(side<0?"Left shoulder":"Right shoulder",torso,V(side*.29f,.57f,0));
-        Bone(arm,"Humerus",V(0,0,0),V(side*.055f,-.34f,.015f),.035f);
-        for(int k=-1;k<=1;k+=2)Bone(arm,"Radius / ulna",V(side*.055f+k*.018f,-.34f,.015f),V(side*.07f+k*.012f,-.65f,.045f),.017f);
-        Ball("Carpals",arm,V(side*.07f,-.69f,.05f),V(.08f,.11f,.045f),bone);
-        for(int f=0;f<5;f++){
-            float x=side*.07f+(f-2)*.021f;float length=f==0?.09f:.14f-Mathf.Abs(f-2)*.017f;
-            Vector3 a=V(x,-.72f,.05f),b=V(x+(f-2)*.009f,-.72f-length*.55f,.074f),c=b+V(0,-length*.45f,.043f);
-            Bone(arm,"Phalanx",a,b,.008f);Bone(arm,"Fingertip",b,c,.007f);
-        }return arm;
+        Transform arm=Group(side<0?"Left shoulder":"Right shoulder",torso,V(side*.205f,.565f,0));
+        LongBone(arm,"Humerus",V(0,0,0),V(side*.023f,-.32f,.006f),.0165f);
+        Ball("Humeral head",arm,V(0,-.005f,0),V(.047f,.05f,.047f),bone);
+        LongBone(arm,"Radius",V(side*.023f-.011f,-.323f,.009f),V(side*.037f-.012f,-.603f,.022f),.008f);
+        LongBone(arm,"Ulna",V(side*.023f+.011f,-.323f,.004f),V(side*.037f+.012f,-.603f,.02f),.007f);
+        for(int row=0;row<2;row++)for(int col=0;col<4;col++)Ball("Carpal",arm,V(side*.037f+(col-1.5f)*.009f,-.611f-row*.012f,.024f),V(.01f,.012f,.013f),bone);
+        for(int f=0;f<4;f++){
+            float x=side*.037f+(f-1.5f)*.014f;float length=.087f-Mathf.Abs(f-1)*.009f;
+            Vector3 a=V(x,-.627f,.024f),b=V(x+(f-1.5f)*.003f,-.678f,.027f),c=b+V((f-1.5f)*.003f,-length*.46f,.007f),d=c+V(0,-length*.32f,.009f),e=d+V(0,-length*.22f,.008f);
+            LongBone(arm,"Metacarpal",a,b,.0047f);LongBone(arm,"Proximal phalanx",b,c,.0042f);LongBone(arm,"Middle phalanx",c,d,.0035f);LongBone(arm,"Distal phalanx",d,e,.0028f);
+        }
+        LongBone(arm,"Thumb metacarpal",V(side*.018f,-.624f,.026f),V(-side*.006f,-.657f,.035f),.005f);
+        LongBone(arm,"Thumb proximal",V(-side*.006f,-.657f,.035f),V(-side*.019f,-.68f,.045f),.0043f);
+        LongBone(arm,"Thumb distal",V(-side*.019f,-.68f,.045f),V(-side*.021f,-.699f,.055f),.0035f);
+        return arm;
     }
     static StudySkeleton Skeleton(string n,Vector3 pos,int index,AudioClip wheel){
         Transform stand=Group(n,null,pos);
         Shape("Cast iron base",PrimitiveType.Cylinder,stand,V(0,.13f,0),V(.16f,.055f,.16f),metal);
         for(int i=0;i<5;i++){
-            float a=i*Mathf.PI*2/5;Vector3 b=V(Mathf.Cos(a)*.39f,.12f,Mathf.Sin(a)*.39f);Rod("Base spoke",stand,V(0,.17f,0),b,.027f,metal);
-            GameObject w=Shape("Caster",PrimitiveType.Cylinder,stand,b-V(0,.045f,0),V(.105f,.035f,.105f),dark);w.transform.localRotation=Quaternion.Euler(0,0,90);
+            float a=i*Mathf.PI*2/5;Vector3 b=V(Mathf.Cos(a)*.34f,.12f,Mathf.Sin(a)*.34f);Rod("Base spoke",stand,V(0,.17f,0),b,.021f,metal);
+            GameObject w=Shape("Caster",PrimitiveType.Cylinder,stand,b-V(0,.045f,0),V(.09f,.03f,.09f),dark);w.transform.localRotation=Quaternion.Euler(0,0,90);
         }
-        Rod("Steel suspension upright",stand,V(0,.16f,-.15f),V(0,2.44f,-.15f),.025f,metal);
-        Tube("Suspension hook",stand,new List<Vector3>{V(0,2.43f,-.15f),V(0,2.52f,-.1f),V(0,2.51f,.04f),V(0,2.32f,.045f)},.016f,metal);
-        Transform torso=Group("Spine hinge",stand,V(0,1.13f,0));
-        for(int i=0;i<11;i++)Ball("Vertebra",torso,V(0,.065f*i,-.025f),V(.092f,.048f,.071f),bone);
-        for(int r=0;r<9;r++)for(int s=-1;s<=1;s+=2){
-            float width=.18f+Mathf.Sin((r+1)/10f*Mathf.PI)*.1f;float y=.14f+r*.048f;var pts=new List<Vector3>();
-            for(int j=0;j<=12;j++){float a=j/12f*Mathf.PI;pts.Add(V(s*Mathf.Sin(a)*width,y-Mathf.Sin(a)*.045f,-.025f+(1-Mathf.Cos(a))*.087f));}
-            Tube("Rib "+r,torso,pts,.012f,bone);
+        Rod("Steel suspension upright",stand,V(0,.16f,-.15f),V(0,2.13f,-.15f),.014f,metal);
+        Tube("Suspension hook",stand,new List<Vector3>{V(0,2.13f,-.15f),V(0,2.19f,-.1f),V(0,2.18f,.015f),V(0,2.027f,.015f)},.009f,metal);
+        Transform torso=Group("Spine hinge",stand,V(0,1.09f,0));
+        for(int i=0;i<24;i++){
+            float t=i/23f,y=.015f+t*.69f,z=-.036f-.027f*Mathf.Sin(t*Mathf.PI*2);float width=Mathf.Lerp(.051f,.024f,t);
+            Ball("Vertebra",torso,V(0,y,z),V(width,.025f,width*.77f),bone);
+            LongBone(torso,"Spinous process",V(0,y,z-.009f),V(0,y-.01f,z-.044f),.0045f);
         }
-        Bone(torso,"Sternum",V(0,.2f,.15f),V(0,.58f,.15f),.022f);
-        for(int s=-1;s<=1;s+=2){Bone(torso,"Clavicle",V(0,.58f,.1f),V(s*.29f,.57f,0),.021f);
-            Ball("Ilium",torso,V(s*.105f,-.035f,0),V(.17f,.19f,.11f),bone);
-            Tube("Pelvis",torso,new List<Vector3>{V(s*.18f,-.045f,0),V(s*.15f,-.14f,.065f),V(s*.055f,-.19f,.08f),V(0,-.14f,.065f)},.032f,bone);
-            Bone(stand,"Femur",V(s*.12f,1.01f,0),V(s*.10f,.62f,.015f),.037f);
-            for(int k=-1;k<=1;k+=2)Bone(stand,"Tibia / fibula",V(s*.10f+k*.017f,.61f,.015f),V(s*.115f+k*.012f,.26f,.035f),k<0?.022f:.015f);
-            Ball("Heel",stand,V(s*.115f,.23f,.06f),V(.078f,.08f,.12f),bone);
-            for(int f=0;f<5;f++)Bone(stand,"Foot bones",V(s*.115f+(f-2)*.016f,.22f,.07f),V(s*.115f+(f-2)*.021f,.205f,.19f),.011f);
+        Ball("Sacrum",torso,V(0,-.031f,-.041f),V(.079f,.131f,.05f),bone);
+        for(int r=0;r<12;r++)for(int side=-1;side<=1;side+=2){
+            float width=.07f+Mathf.Sin((r+1)/13f*Mathf.PI)*.10f,y=.537f-r*.024f;var pts=new List<Vector3>();
+            float sweep=r<10?Mathf.PI:Mathf.PI*(r==10?.76f:.61f);
+            for(int j=0;j<=24;j++){float a=j/24f*sweep;float x=side*(Mathf.Sin(a)*width+.012f);float front=(1-Mathf.Cos(a))*.078f;pts.Add(V(x,y-Mathf.Sin(a)*.042f-(1-Mathf.Cos(a))*.018f,-.055f+front));}
+            Tube("Rib "+(r+1),torso,pts,r<8?.0062f:.0055f,bone);
         }
-        var skull=Head(torso,V(0,.84f,0));var left=Arm(torso,-1);var right=Arm(torso,1);
+        LongBone(torso,"Sternum",V(0,.296f,.103f),V(0,.512f,.104f),.012f);
+        Ball("Manubrium",torso,V(0,.515f,.10f),V(.045f,.056f,.014f),bone);
+        for(int side=-1;side<=1;side+=2){
+            Tube("Clavicle",torso,new List<Vector3>{V(0,.543f,.089f),V(side*.055f,.562f,.083f),V(side*.123f,.552f,.05f),V(side*.19f,.568f,.003f)},.009f,bone);
+            var scapula=Ball("Scapular blade",torso,V(side*.108f,.453f,-.078f),V(.114f,.158f,.018f),bone);scapula.transform.localRotation=Quaternion.Euler(0,side*20,-side*17);
+            IliacBlade(torso,side);
+            LongBone(stand,"Femoral neck",V(side*.106f,1.068f,.016f),V(side*.149f,1.033f,0),.016f);
+            Ball("Femoral head",stand,V(side*.106f,1.068f,.016f),V(.039f,.039f,.039f),bone);
+            LongBone(stand,"Femur",V(side*.149f,1.033f,0),V(side*.104f,.647f,.012f),.017f);
+            Ball("Patella",stand,V(side*.104f,.645f,.044f),V(.033f,.04f,.019f),bone);
+            LongBone(stand,"Tibia",V(side*.10f,.62f,.018f),V(side*.112f,.233f,.024f),.013f);
+            LongBone(stand,"Fibula",V(side*.139f,.611f,.01f),V(side*.144f,.237f,.022f),.006f);
+            Ball("Calcaneus",stand,V(side*.117f,.215f,-.012f),V(.043f,.042f,.079f),bone);
+            Ball("Talus",stand,V(side*.117f,.23f,.028f),V(.042f,.035f,.054f),bone);
+            for(int f=0;f<5;f++){
+                float x=side*.118f+(f-2)*.012f;Vector3 a=V(x,.224f,.043f),b=V(x+(f-2)*.005f,.204f,.136f-Mathf.Abs(f-1)*.005f),c=b+V(0,-.002f,.026f);
+                LongBone(stand,"Metatarsal",a,b,.005f);LongBone(stand,"Toe phalanx",b,c,.004f);
+            }
+        }
+        var skull=Head(torso,V(0,.80f,0));skull.localScale=Vector3.one*.62f;
+        var left=Arm(torso,-1);var right=Arm(torso,1);
         var enemy=stand.gameObject.AddComponent<StudySkeleton>();enemy.torso=torso;enemy.skull=skull;enemy.leftArm=left;enemy.rightArm=right;enemy.wheelClip=wheel;
-        var subject=stand.gameObject.AddComponent<StudySubject>();subject.index=index;subject.title=index==0?"The suspended figure":"The reaching figure";subject.focus=Group("Observe here",torso,V(0,.45f,.05f));
-        TextSign(stand,"0"+(index+1),V(.19f,1.84f,-.05f),.075f);
+        var subject=stand.gameObject.AddComponent<StudySubject>();subject.index=index;subject.title=index==0?"The suspended figure":"The reaching figure";subject.focus=Group("Observe here",torso,V(0,.43f,.05f));
         PrefabUtility.SaveAsPrefabAsset(stand.gameObject,root+"/Skeleton_"+index+".prefab");return enemy;
     }
     static void TextSign(Transform parent,string text,Vector3 pos,float scale){
@@ -243,7 +302,7 @@ public static class StudioBuilder {
         AssetDatabase.SaveAssets();Debug.Log("STUDIO_CREATED");
     }
     public static void BuildMac(){
-        string dest=Path.GetFullPath("../Mac-v2/Unfinished Study.app");
+        string dest=Path.GetFullPath("../Mac-v3/Unfinished Study.app");
         var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{"Assets/Study/Studio.unity"},locationPathName=dest,target=BuildTarget.StandaloneOSX,options=BuildOptions.None});
         Debug.Log("STUDY_BUILD: "+report.summary.result);if(report.summary.result!=BuildResult.Succeeded)throw new System.Exception("Build failed");
     }
