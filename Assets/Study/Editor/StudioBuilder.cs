@@ -303,7 +303,7 @@ public static class StudioBuilder {
         AssetDatabase.SaveAssets();Debug.Log("STUDIO_CREATED");
     }
     public static void BuildMac(){
-        string dest=Path.GetFullPath("../Mac-v4/Unfinished Study.app");
+        string dest=Path.GetFullPath("../Mac-v5/Unfinished Study.app");
         var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{"Assets/Study/Studio.unity"},locationPathName=dest,target=BuildTarget.StandaloneOSX,options=BuildOptions.None});
         Debug.Log("STUDY_BUILD: "+report.summary.result);if(report.summary.result!=BuildResult.Succeeded)throw new System.Exception("Build failed");
     }

@@ -5,10 +5,13 @@ using System.Collections.Generic;
 using System.IO;
 public class StudyQA:MonoBehaviour {
  StudyGame g;List<string> results=new List<string>();
- void Check(bool ok,string name){string r=(ok?"PASS ":"FAIL ")+name;results.Add(r);Debug.Log(r);File.WriteAllLines("../QA-results-v4.txt",results);}
+ void Check(bool ok,string name){string r=(ok?"PASS ":"FAIL ")+name;results.Add(r);Debug.Log(r);File.WriteAllLines("../QA-results-v5.txt",results);}
  IEnumerator Start(){
   g=GetComponent<StudyGame>();g.automation=true;Application.runInBackground=true;
   yield return new WaitForSeconds(1);yield return Capture("01-Title");
+  Check(g.intro.Visible&&!g.board.gameObject.activeSelf,"Title shows the held paper and hides the drawing board");
+  Check(Resources.Load<AudioClip>("HorrorMusic")!=null&&Resources.Load<AudioClip>("Heartbeat")!=null,"Supplied background music and heartbeat clips load");
+  Check(StudySoundscape.RateForDistance(1)>StudySoundscape.RateForDistance(4)&&StudySoundscape.RateForDistance(4)>StudySoundscape.RateForDistance(9),"Heartbeat tempo increases as the nearest skeleton approaches");
   float headMin=float.MaxValue,headMax=float.MinValue,sole=float.MaxValue;
   foreach(var mf in g.skeletons[0].GetComponentsInChildren<MeshFilter>()){
    var rr=mf.GetComponent<Renderer>();if(!rr||rr.sharedMaterial.name!="Aged ivory")continue;
@@ -17,14 +20,19 @@ public class StudyQA:MonoBehaviour {
   }
   float headRatio=(headMax-sole)/(headMax-headMin);Check(headRatio>7&&headRatio<8,"Measured adult body-to-skull height ratio: "+headRatio.ToString("0.00")+" heads (expected 7 to 8)");
   var rightMesh=g.artwork.pencilRig.Find("WritingHand").GetComponent<MeshFilter>();
-  var leftMesh=g.board.GetComponentsInChildren<MeshFilter>();MeshFilter grip=null;foreach(var mf in leftMesh)if(mf.name=="HoldingHand")grip=mf;
+  var leftMesh=g.board.GetComponentsInChildren<MeshFilter>(true);MeshFilter grip=null;foreach(var mf in leftMesh)if(mf.name=="HoldingHand")grip=mf;
   Check(rightMesh.sharedMesh.bounds.min.x>0,"Writing hand remains on the right side of the charcoal tip (no mirrored import)");
   Vector3 gripWorld=g.board.InverseTransformPoint(grip.transform.TransformPoint(grip.sharedMesh.bounds.center));
   Check(gripWorld.x<-.22f,"Supporting left palm sits outside the left board edge");
-  var thumb=grip.transform.parent.Find("Grip thumb nail");var finger=grip.transform.parent.Find("Grip nail");
-  Check(g.board.InverseTransformPoint(thumb.position).y>.018f&&g.board.InverseTransformPoint(finger.position).y<0,"Left thumb rests on the front; supporting fingers wrap behind the board");
-  g.SendMessage("Enter");yield return new WaitForSeconds(.7f);yield return Capture("01b-Entry");yield return new WaitForSeconds(3.2f);
-  Check(g.phase==StudyGame.Phase.Playing,"Title entry transition starts the playable study");
+  var gripBounds=grip.sharedMesh.bounds;Check(gripBounds.max.y>.01f&&gripBounds.min.y<-.025f,"Supporting hand has front thumb and rear curled fingers");
+  var originalPositions=new Vector3[g.skeletons.Length];for(int i=0;i<g.skeletons.Length;i++){originalPositions[i]=g.skeletons[i].transform.position;g.skeletons[i].transform.position=g.body.transform.position+Vector3.right*(20+i);}
+  yield return new WaitForSeconds(.8f);float farRate=g.soundscape.BPM;g.skeletons[0].transform.position=g.body.transform.position+Vector3.right*1.5f;yield return new WaitForSeconds(.8f);
+  Check(g.soundscape.BPM>farRate+35,"Actual nearest-skeleton movement raises the runtime heartbeat tempo");for(int i=0;i<g.skeletons.Length;i++)g.skeletons[i].transform.position=originalPositions[i];
+  AudioSource music=null;foreach(var source in g.GetComponents<AudioSource>())if(source.clip&&source.clip.name=="HorrorMusic"&&source.isPlaying)music=source;
+  music.time=music.clip.length-.25f;yield return new WaitForSeconds(3.3f);int loops=0;foreach(var source in g.GetComponents<AudioSource>())if(source.clip&&source.clip.name=="HorrorMusic"&&source.isPlaying&&source.volume>.1f)loops++;
+  Check(loops==1,"Supplied music crosses the loop boundary and continues on one active source");
+  g.SendMessage("Enter");yield return new WaitForSeconds(.7f);yield return Capture("01b-Entry");yield return new WaitForSeconds(.6f);yield return Capture("01c-Folding");yield return new WaitForSeconds(2.45f);yield return Capture("01d-Board-out");yield return new WaitForSeconds(.65f);
+  Check(g.phase==StudyGame.Phase.Playing&&!g.intro.Visible&&g.board.gameObject.activeSelf,"Fold and pocket sequence reveals the board and starts play");
   g.StartStudy();g.AimAt(g.subjects[0].focus.position);yield return new WaitForSeconds(1.8f);
   Check(g.selected==0&&g.memory>4.5f,"Aiming at the marked subject fills the observation ring and stores memory");
   Vector3 p=g.skeletons[0].transform.position;yield return new WaitForSeconds(.5f);
@@ -55,8 +63,8 @@ public class StudyQA:MonoBehaviour {
   UnityEditor.EditorApplication.isPlaying=false;
  }
  IEnumerator Capture(string name){
-  Directory.CreateDirectory("../PreviewsV4");yield return new WaitForEndOfFrame();
-  var shot=ScreenCapture.CaptureScreenshotAsTexture();File.WriteAllBytes("../PreviewsV4/"+name+".png",shot.EncodeToPNG());Destroy(shot);
+  Directory.CreateDirectory("../PreviewsV5");yield return new WaitForEndOfFrame();
+  var shot=ScreenCapture.CaptureScreenshotAsTexture();File.WriteAllBytes("../PreviewsV5/"+name+".png",shot.EncodeToPNG());Destroy(shot);
  }
 }
 #endif

@@ -13,6 +13,7 @@ using System.IO;
    if(cmd=="stop")EditorApplication.isPlaying=false;
    if(cmd=="refresh"){AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);}
    if(cmd=="rebuild")StudioBuilder.Create();
+   if(cmd=="hands")StudioRealism.RefreshHands();
    if(cmd=="build")StudioBuilder.BuildMac();
    if(cmd=="capture")Capture();
    if(cmd=="anatomy")StudyAnatomyPreview.Capture();

@@ -9,6 +9,7 @@ public class StudyGame : MonoBehaviour {
  public Phase phase=Phase.Title;
  public float memory,observation,elapsed;public int selected=-1,tutorial;public bool drawing,hasDrawn;
  [NonSerialized]public bool automation,automatedDraw;
+ public StudyIntro intro;public StudySoundscape soundscape;
  public bool Marking{get;private set;} public float Lower=>lower;
  public static StudyGame Instance;
  float yaw,pitch,lower,endTime,footTime,startTime,flashTime,lastProgress,black;bool lightsOn,ruined;int lookedAt=-1;
@@ -18,14 +19,14 @@ public class StudyGame : MonoBehaviour {
   pixel=Texture2D.whiteTexture;titleShade=new Texture2D(256,1,TextureFormat.RGBA32,false);for(int i=0;i<256;i++)titleShade.SetPixel(i,0,new Color(.006f,.008f,.009f,.96f*Mathf.Pow(1-i/255f,.72f)));titleShade.wrapMode=TextureWrapMode.Clamp;titleShade.Apply();yaw=body.transform.eulerAngles.y;artwork.Initialize();
   pencil=gameObject.AddComponent<AudioSource>();pencil.clip=pencilClip;pencil.loop=true;pencil.volume=0;pencil.Play();
   room=gameObject.AddComponent<AudioSource>();room.clip=humClip;room.loop=true;room.volume=.08f;room.Play();
-  foreach(var s in skeletons)s.Init(this);StudyNavigation.Build();Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+  foreach(var s in skeletons)s.Init(this);StudyNavigation.Build();intro=gameObject.AddComponent<StudyIntro>();intro.Initialize(this);soundscape=gameObject.AddComponent<StudySoundscape>();soundscape.Initialize(this);Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
   #if UNITY_EDITOR
   if(System.IO.File.Exists("StudyQA.request")){System.IO.File.Delete("StudyQA.request");gameObject.AddComponent<StudyQA>();}
   #endif
   
  }
  public void AimAt(Vector3 p){var d=p-eye.transform.position;yaw=Quaternion.LookRotation(d).eulerAngles.y;pitch=-Mathf.Asin(d.normalized.y)*Mathf.Rad2Deg;}
- public void StartStudy(){phase=Phase.Playing;Cursor.lockState=CursorLockMode.Locked;Cursor.visible=false;}
+ public void StartStudy(){if(intro)intro.Complete();phase=Phase.Playing;Cursor.lockState=CursorLockMode.Locked;Cursor.visible=false;}
  void Enter(){phase=Phase.Entering;startTime=Time.time;Cursor.lockState=CursorLockMode.Locked;Cursor.visible=false;}
  void Pause(){phase=Phase.Paused;drawing=false;Marking=false;pencil.volume=0;Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}
  void OnApplicationFocus(bool f){if(!automation&&!f&&(phase==Phase.Playing||phase==Phase.Entering))Pause();}
@@ -39,10 +40,10 @@ public class StudyGame : MonoBehaviour {
   if(Input.GetKeyDown(KeyCode.Escape)){if(phase==Phase.Playing)Pause();else if(phase==Phase.Paused)StartStudy();}
   if(phase==Phase.Title){
    eye.fieldOfView=51;eye.transform.localRotation=Quaternion.Euler(4+Mathf.Sin(Time.time*.19f)*.3f,-18+Mathf.Sin(Time.time*.11f)*.5f,0);headlamp.intensity=1.2f*(1-.12f*Mathf.Pow(Mathf.Max(0,Mathf.Sin(Time.time*.71f)),28));
-   board.localPosition=new Vector3(.27f,-.52f,.64f);board.localRotation=Quaternion.Euler(-43,0,-12);
+   intro.Present();
    if(Input.GetKeyDown(KeyCode.Return))Enter();return;
   }
-  if(phase==Phase.Entering){float t=Mathf.Clamp01((Time.time-startTime)/3.6f);float move=Mathf.SmoothStep(0,1,Mathf.Clamp01((t-.25f)/.75f));eye.fieldOfView=Mathf.Lerp(51,66,move);eye.transform.localRotation=Quaternion.Euler(Mathf.Lerp(4,pitch,move),Mathf.Lerp(-18,0,move),0);headlamp.intensity=Mathf.Lerp(1.2f,3.2f,move);if(t>=1||Input.GetKeyDown(KeyCode.Return))StartStudy();return;}
+  if(phase==Phase.Entering){float seconds=Time.time-startTime;float t=Mathf.Clamp01(seconds/StudyIntro.Duration);float move=Mathf.SmoothStep(0,1,Mathf.Clamp01((t-.64f)/.36f));eye.fieldOfView=Mathf.Lerp(51,66,move);eye.transform.localRotation=Quaternion.Euler(Mathf.Lerp(4,pitch,move),Mathf.Lerp(-18,0,move),0);headlamp.intensity=Mathf.Lerp(1.2f,3.2f,move);intro.Animate(seconds);if(t>=1||Input.GetKeyDown(KeyCode.Return))StartStudy();return;}
 
   if(phase==Phase.Won||phase==Phase.Lost){Ending();return;}
   if(phase!=Phase.Playing)return;
@@ -94,26 +95,11 @@ public class StudyGame : MonoBehaviour {
  void OnGUI(){
   if(!artwork||artwork.Pages==null)return;Styles();float uiScale=Mathf.Min(Screen.width/1440f,Screen.height/900f);GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1440*uiScale)/2,(Screen.height-900*uiScale)/2,0),Quaternion.identity,new Vector3(uiScale,uiScale,1));
   if(phase==Phase.Title){
-   GUI.DrawTexture(new Rect(0,0,1232,900),titleShade);
-   Fill(new Rect(0,0,1440,24),Color.black);Fill(new Rect(0,872,1440,28),Color.black);
-   Text(88,59,760,30,"R I S D   /   E F S   D R A W I N G",small);
-   GUI.color=ochre;Text(1150,60,270,35,"02:00 AM",heading);GUI.color=Color.white;
-   Text(1062,101,365,26,"THE NIGHT BEFORE IT'S DUE",small);
-   GUI.color=new Color(.23f,.12f,.09f,.8f);Text(86,177,810,222,"UNFINISHED\nSTUDY",titleStyle);GUI.color=Color.white;
-   Text(82,174,810,222,"UNFINISHED\nSTUDY",titleStyle);
-   Line(new Vector2(89,416),new Vector2(592,416),1,new Color(.63f,.37f,.24f,.55f));
-   Text(90,450,680,155,"You're a RISD student.\nYou put off your EFS drawing homework.\nNow it's 2:00 AM, the night before it's due.\nThree drawings. An empty studio.",story);
-   GUI.color=new Color(.72f,.57f,.45f);Text(91,624,730,45,"Keep them in the light.",serifSmall);GUI.color=Color.white;
-   if(Button(90,702,545,"FINISH THE HOMEWORK   [ENTER]"))Enter();
-   if(GUI.Button(new Rect(91,774,260,30),"LEAVE THE STUDIO",small))Application.Quit();
-   Text(90,826,880,28,"WASD  move     /     MOUSE  look     /     HOLD SPACE  draw",small);
-   // Sparse charcoal registration marks, rather than a clean software frame.
-   for(int i=0;i<9;i++){float x=1114+i*11;Line(new Vector2(x,789),new Vector2(x-3,814+(i%3)*3),i%3==0?2:1,new Color(.63f,.52f,.4f,.25f));}
-   Text(1096,740,350,30,"03 STUDIES / 00 COMPLETE",small);
+   if(Button(453,796,535,"FOLD & PUT AWAY    [ENTER]"))Enter();
+   Text(380,857,950,30,"WASD  move   /   MOUSE  look   /   HOLD SPACE  draw",small);
+   if(GUI.Button(new Rect(1210,844,210,35),"LEAVE THE STUDIO",small))Application.Quit();
   }else if(phase==Phase.Entering){
-   float t=Mathf.Clamp01((Time.time-startTime)/3.6f);float alpha=(1-Mathf.SmoothStep(.35f,.94f,t));
-   Fill(new Rect(0,0,1440,900),new Color(.003f,.004f,.005f,alpha*.95f));Fill(new Rect(0,0,1440,57*(1-t)),Color.black);Fill(new Rect(0,900-57*(1-t),1440,57*(1-t)),Color.black);
-   GUI.color=new Color(ivory.r,ivory.g,ivory.b,alpha);Text(94,359,1050,85,"You said you would start earlier.",heading);Text(96,420,1050,60,"2:00 AM.  Just finish the drawings.",serifSmall);Text(96,810,700,30,"ENTER TO SKIP",small);GUI.color=Color.white;
+   Text(95,839,700,30,"ENTER TO SKIP",small);
   }else if(phase==Phase.Playing){
    float uiAlpha=elapsed<60||drawing?1:.55f;
    Fill(new Rect(36,32,310,152),new Color(.009f,.012f,.013f,.60f*uiAlpha));Text(55,45,310,30,"EFS / DUE THIS MORNING",small);

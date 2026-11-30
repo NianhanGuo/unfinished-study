@@ -1,0 +1,12 @@
+Unfinished Study V5 — note opening, soundtrack, proximity heartbeat and revised hands
+Unity 6000.0.34f1, built-in render pipeline
+BuildPipeline: Succeeded
+Mac native application launched; final low-position opening hands and readable note visually verified.
+24/24 Play Mode checks passed. See QA-results-v5.txt.
+Original horror.wav copied byte-for-byte (SHA-256 78aacdbb2a947bbf7d91f3d04e3984b6db51080c8c7ffc16ef08a1ba0e62e63b).
+Music crossfade across the loop boundary was exercised in Play Mode.
+Runtime nearest-skeleton movement was checked to increase heartbeat tempo.
+Note fold, pocket and drawing-board reveal were checked and visually inspected.
+Hand topology replaced with posed MIT-licensed generic-hand geometry; source/license bundled.
+Opening hands repositioned at bottom corners per final feedback; drawing hands retained in their revised pose.
+Game View captures: PreviewsV5. QA sets progress/positions to cover outcomes; not a manual complete playthrough.

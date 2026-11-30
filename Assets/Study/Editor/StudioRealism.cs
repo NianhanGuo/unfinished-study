@@ -67,24 +67,20 @@ public static class StudioRealism {
    float dx=(x-127.5f)/127.5f,dy=(y-127.5f)/127.5f,r=Mathf.Sqrt(dx*dx+dy*dy);float edge=1-Mathf.SmoothStep(.68f,1,r);float falloff=Mathf.Lerp(.42f,1,1-Mathf.SmoothStep(0,.62f,r));float value=edge*falloff*(.98f+.02f*Mathf.Sin(r*80));c[y*256+x]=new Color(value,value,value,value);
   }t.SetPixels(c);t.Apply();string path=art+"HeadlampCookie.png";File.WriteAllBytes(path,t.EncodeToPNG());AssetDatabase.ImportAsset(path);var ti=(TextureImporter)AssetImporter.GetAtPath(path);ti.textureType=TextureImporterType.Cookie;ti.wrapMode=TextureWrapMode.Clamp;ti.SaveAndReimport();Object.DestroyImmediate(t);return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
  }
+ public static void RefreshHands(){meshId=5000;Hands(Object.FindFirstObjectByType<StudyGame>());UnityEditor.SceneManagement.EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene());AssetDatabase.SaveAssets();}
  static void Hands(StudyGame g){
   var skin=Mat("Student skin V4",new Color(.62f,.46f,.37f),.31f);skin.shader=Shader.Find("Study/StudentSkin");
   var nail=Mat("Natural nail",new Color(.62f,.48f,.39f),.42f);var crease=Mat("Skin crease",new Color(.34f,.21f,.15f),.14f);var coat=Mat("Worn sweatshirt",new Color(.11f,.135f,.13f),.04f);coat.mainTexture=AssetDatabase.LoadAssetAtPath<Texture2D>(gen+"Unbleached linen grain.png");coat.mainTextureScale=new Vector2(18,18);
   var cuff=Mat("Ribbed cuff",new Color(.14f,.16f,.15f),.055f);
   Transform left=g.board.Cast<Transform>().First(t=>t.name=="Left hand / grip"),right=g.artwork.pencilRig;Clear(left);Clear(right);var gripSkin=Mat("Student grip skin V4",new Color(.62f,.46f,.37f),.31f);gripSkin.shader=Shader.Find("Study/StudentSkin");gripSkin.SetFloat("_Dirt",.15f);skin.SetFloat("_Dirt",1);Model("HoldingHand",left,gripSkin);Model("WritingHand",right,skin);
-  Rod("Left sleeve",left,V(-.039f,-.032f,-.17f),V(-.065f,-.06f,-.4f),.036f,coat);
-  Rod("Right sleeve",right,V(.147f,.018f,-.20f),V(.25f,-.02f,-.44f),.039f,coat);
-  foreach(var item in new[]{(left,V(-.039f,-.031f,-.17f),V(-.1f,-.13f,-1)),(right,V(.146f,.018f,-.20f),V(.4f,-.15f,-1))}){
+  Rod("Left sleeve",left,V(-.089f,-.003f,-.092f),V(-.14f,-.04f,-.4f),.028f,coat);
+  Rod("Right sleeve",right,V(.114f,.058f,-.117f),V(.25f,-.02f,-.44f),.028f,coat);
+  foreach(var item in new[]{(left,V(-.086f,-.003f,-.088f),V(-.574f,0,-.819f)),(right,V(.111f,.058f,-.113f),V(.574f,0,-.819f))}){
    Vector3 normal=item.Item3.normalized,a=Vector3.Cross(normal,Vector3.up).normalized,b=Vector3.Cross(normal,a);
-   for(int j=0;j<8;j++){var path=new List<Vector3>();for(int i=0;i<=40;i++){float t=i*2*Mathf.PI/40;path.Add(item.Item2+normal*(j*.003f)+(a*Mathf.Cos(t)+b*Mathf.Sin(t))*.033f);}Tube("Cuff rib",item.Item1,path,.0018f,cuff);}
+   for(int j=0;j<8;j++){var path=new List<Vector3>();for(int i=0;i<=40;i++){float t=i*2*Mathf.PI/40;path.Add(item.Item2+normal*(j*.003f)+(a*Mathf.Cos(t)+b*Mathf.Sin(t))*.025f);}Tube("Cuff rib",item.Item1,path,.0018f,cuff);}
   }
   var graphite=Mat("Compressed charcoal",new Color(.043f,.039f,.031f),.18f);
-  Rod("Charcoal / finger grip",right,V(.002f,.004f,-.002f),V(.09f,.079f,-.115f),.0035f,graphite);
-  Shape("Index nail",PrimitiveType.Sphere,right,V(.0245f,.041f,-.0265f),V(.009f,.002f,.014f),nail).transform.localRotation=Quaternion.Euler(45,0,14);
-  Shape("Thumb nail",PrimitiveType.Sphere,right,V(.033f,.029f,-.030f),V(.012f,.002f,.014f),nail).transform.localRotation=Quaternion.Euler(-20,0,-35);
-  Shape("Grip thumb nail",PrimitiveType.Sphere,left,V(.031f,.020f,.051f),V(.013f,.002f,.016f),nail).transform.localRotation=Quaternion.Euler(0,60,0);
-  for(int i=0;i<4;i++){float z=.022f-i*.022f;Shape("Grip nail",PrimitiveType.Sphere,left,V(.025f,-.024f,z-.004f),V(.009f,.002f,.01f),nail);}
-  for(int j=0;j<2;j++)Tube("Index fold",right,new List<Vector3>{V(.037f,.057f-j*.002f,-.028f),V(.043f,.06f-j*.002f,-.03f),V(.049f,.059f-j*.002f,-.032f)},.00032f,crease);
+  Rod("Charcoal / finger grip",right,V(.002f,.004f,-.002f),V(.078f,.104f,-.093f),.0035f,graphite);
   foreach(var tr in g.board.GetComponentsInChildren<Transform>())tr.gameObject.layer=9;
   foreach(var r in g.board.GetComponentsInChildren<Renderer>()){r.shadowCastingMode=ShadowCastingMode.On;r.receiveShadows=true;}
  }
