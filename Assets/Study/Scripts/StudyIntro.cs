@@ -12,8 +12,8 @@ public class StudyIntro : MonoBehaviour {
   back=new Material(Shader.Find("Standard"));back.color=new Color(.74f,.70f,.60f);back.SetFloat("_Glossiness",.035f);
   Sheet(root,-.23f,0,0,.5f);hinge=new GameObject("Fold / center crease").transform;hinge.SetParent(root,false);hinge.localPosition=Vector3.up*.0015f;Sheet(hinge,0,.23f,.5f,1);
   var source=g.board.Cast<Transform>().First(t=>t.name=="Left hand / grip");
-  left=Instantiate(source,root);left.name="Note / left hand";left.localPosition=new Vector3(-.220f,.006f,-.245f);
-  right=Instantiate(source,root);right.name="Note / right hand";right.localPosition=startRight=new Vector3(.220f,.006f,-.245f);right.localScale=new Vector3(-1,1,1);
+  left=Instantiate(source,root);left.name="Note / left hand";left.localPosition=new Vector3(-.220f,.002f,-.210f);
+  right=Instantiate(source,root);right.name="Note / right hand";right.localPosition=startRight=new Vector3(.220f,.002f,-.210f);right.localScale=new Vector3(-1,1,1);
   foreach(var t in root.GetComponentsInChildren<Transform>())t.gameObject.layer=9;
   foreach(var r in root.GetComponentsInChildren<Renderer>()){r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;}
   Complete();

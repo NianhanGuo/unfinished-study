@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 public class StudyQA:MonoBehaviour {
  StudyGame g;List<string> results=new List<string>();
- void Check(bool ok,string name){string r=(ok?"PASS ":"FAIL ")+name;results.Add(r);Debug.Log(r);File.WriteAllLines("../QA-results-v6.txt",results);}
+ void Check(bool ok,string name){string r=(ok?"PASS ":"FAIL ")+name;results.Add(r);Debug.Log(r);File.WriteAllLines("../QA-results-v7.txt",results);}
  IEnumerator Start(){
   g=GetComponent<StudyGame>();g.automation=true;Application.runInBackground=true;
   yield return new WaitForSeconds(1);yield return Capture("01-Title");
@@ -24,6 +24,9 @@ public class StudyQA:MonoBehaviour {
   Check(rightMesh.sharedMesh.bounds.min.x>0,"Writing hand remains on the right side of the charcoal tip (no mirrored import)");
   Vector3 gripWorld=g.board.InverseTransformPoint(grip.transform.TransformPoint(grip.sharedMesh.bounds.center));
   Check(gripWorld.x<-.22f,"Supporting left palm sits outside the left board edge");
+  bool noNails=true;foreach(var tr in g.board.GetComponentsInChildren<Transform>(true))if(tr.name.ToLowerInvariant().Contains("nail"))noNails=false;
+  Check(noNails,"Both Blender hand meshes have no separate nail geometry or decoration");
+  Check(rightMesh.sharedMesh.vertexCount>30000&&grip.sharedMesh.vertexCount>30000,"Refined Blender meshes replace both previous hand models");
   var gripBounds=grip.sharedMesh.bounds;Check(gripBounds.max.y>.01f&&gripBounds.min.y<-.025f,"Supporting hand has front thumb and rear curled fingers");
   var originalPositions=new Vector3[g.skeletons.Length];for(int i=0;i<g.skeletons.Length;i++){originalPositions[i]=g.skeletons[i].transform.position;g.skeletons[i].transform.position=g.body.transform.position+Vector3.right*(20+i);}
   yield return new WaitForSeconds(.8f);float farRate=g.soundscape.BPM;g.skeletons[0].transform.position=g.body.transform.position+Vector3.right*1.5f;yield return new WaitForSeconds(.8f);
@@ -66,8 +69,8 @@ public class StudyQA:MonoBehaviour {
   UnityEditor.EditorApplication.isPlaying=false;
  }
  IEnumerator Capture(string name){
-  Directory.CreateDirectory("../PreviewsV6");yield return new WaitForEndOfFrame();
-  var shot=ScreenCapture.CaptureScreenshotAsTexture();File.WriteAllBytes("../PreviewsV6/"+name+".png",shot.EncodeToPNG());Destroy(shot);
+  Directory.CreateDirectory("../PreviewsV7");yield return new WaitForEndOfFrame();
+  var shot=ScreenCapture.CaptureScreenshotAsTexture();File.WriteAllBytes("../PreviewsV7/"+name+".png",shot.EncodeToPNG());Destroy(shot);
  }
 }
 #endif

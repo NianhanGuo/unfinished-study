@@ -26,7 +26,7 @@ public static class StudioRealism {
   // Use the authored board-space coordinates directly. The generic OBJ importer
   // reflects X, which swaps the handedness of these asymmetrical posed meshes.
   var vertices=new List<Vector3>();var normals=new List<Vector3>();var uv=new List<Vector2>();var indices=new List<int>();
-  foreach(string line in File.ReadLines(art+name+".obj")){
+  foreach(string line in File.ReadLines("Assets/Study/ArtV7/"+name+".obj")){
    string[] parts=line.Split(new[]{' '},System.StringSplitOptions.RemoveEmptyEntries);if(parts.Length<2)continue;
    if(parts[0]=="v"||parts[0]=="vn"){
     var v=V(float.Parse(parts[1],System.Globalization.CultureInfo.InvariantCulture),float.Parse(parts[2],System.Globalization.CultureInfo.InvariantCulture),float.Parse(parts[3],System.Globalization.CultureInfo.InvariantCulture));if(parts[0]=="v")vertices.Add(v);else normals.Add(v);
@@ -69,15 +69,15 @@ public static class StudioRealism {
  }
  public static void RefreshHands(){meshId=5000;Hands(Object.FindFirstObjectByType<StudyGame>());UnityEditor.SceneManagement.EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene());AssetDatabase.SaveAssets();}
  static void Hands(StudyGame g){
-  var skin=Mat("Student skin V4",new Color(.62f,.46f,.37f),.31f);skin.shader=Shader.Find("Study/StudentSkin");
-  var nail=Mat("Natural nail",new Color(.62f,.48f,.39f),.42f);var crease=Mat("Skin crease",new Color(.34f,.21f,.15f),.14f);var coat=Mat("Worn sweatshirt",new Color(.11f,.135f,.13f),.04f);coat.mainTexture=AssetDatabase.LoadAssetAtPath<Texture2D>(gen+"Unbleached linen grain.png");coat.mainTextureScale=new Vector2(18,18);
+  var skin=Mat("Student skin V4",new Color(.62f,.46f,.37f),.24f);skin.shader=Shader.Find("Study/StudentSkin");
+  var coat=Mat("Worn sweatshirt",new Color(.11f,.135f,.13f),.04f);coat.mainTexture=AssetDatabase.LoadAssetAtPath<Texture2D>(gen+"Unbleached linen grain.png");coat.mainTextureScale=new Vector2(18,18);
   var cuff=Mat("Ribbed cuff",new Color(.14f,.16f,.15f),.055f);
-  Transform left=g.board.Cast<Transform>().First(t=>t.name=="Left hand / grip"),right=g.artwork.pencilRig;Clear(left);Clear(right);var gripSkin=Mat("Student grip skin V4",new Color(.62f,.46f,.37f),.31f);gripSkin.shader=Shader.Find("Study/StudentSkin");gripSkin.SetFloat("_Dirt",.15f);skin.SetFloat("_Dirt",1);Model("HoldingHand",left,gripSkin);Model("WritingHand",right,skin);
-  Rod("Left sleeve",left,V(-.089f,-.003f,-.092f),V(-.14f,-.04f,-.4f),.028f,coat);
-  Rod("Right sleeve",right,V(.114f,.058f,-.117f),V(.25f,-.02f,-.44f),.028f,coat);
-  foreach(var item in new[]{(left,V(-.086f,-.003f,-.088f),V(-.574f,0,-.819f)),(right,V(.111f,.058f,-.113f),V(.574f,0,-.819f))}){
+  Transform left=g.board.Cast<Transform>().First(t=>t.name=="Left hand / grip"),right=g.artwork.pencilRig;Clear(left);Clear(right);var gripSkin=Mat("Student grip skin V4",new Color(.62f,.46f,.37f),.24f);gripSkin.shader=Shader.Find("Study/StudentSkin");gripSkin.SetFloat("_Dirt",.15f);skin.SetFloat("_Dirt",1);Model("HoldingHand",left,gripSkin);Model("WritingHand",right,skin);
+  Rod("Left sleeve",left,V(-.116f,.001f,-.209f),V(-.21f,.001f,-.43f),.030f,coat);
+  Rod("Right sleeve",right,V(.161f,.051f,-.185f),V(.32f,.047f,-.43f),.030f,coat);
+  foreach(var item in new[]{(left,V(-.111f,.0015f,-.197f),V(-.423f,-.02f,-.906f)),(right,V(.154f,.0515f,-.175f),V(.574f,-.02f,-.819f))}){
    Vector3 normal=item.Item3.normalized,a=Vector3.Cross(normal,Vector3.up).normalized,b=Vector3.Cross(normal,a);
-   for(int j=0;j<8;j++){var path=new List<Vector3>();for(int i=0;i<=40;i++){float t=i*2*Mathf.PI/40;path.Add(item.Item2+normal*(j*.003f)+(a*Mathf.Cos(t)+b*Mathf.Sin(t))*.025f);}Tube("Cuff rib",item.Item1,path,.0018f,cuff);}
+   for(int j=0;j<8;j++){var path=new List<Vector3>();for(int i=0;i<=40;i++){float t=i*2*Mathf.PI/40;path.Add(item.Item2+normal*(j*.003f)+a*Mathf.Cos(t)*.028f+b*Mathf.Sin(t)*.023f);}Tube("Cuff rib",item.Item1,path,.0018f,cuff);}
   }
   var graphite=Mat("Compressed charcoal",new Color(.043f,.039f,.031f),.18f);
   Rod("Charcoal / finger grip",right,V(.002f,.004f,-.002f),V(.078f,.104f,-.093f),.0035f,graphite);
