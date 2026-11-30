@@ -170,9 +170,9 @@ public static class StudioBuilder {
         }
     }
     static void Cloth(Transform p,Vector3 pos,float width,float length){
-        var verts=new List<Vector3>();var uv=new List<Vector2>();var tris=new List<int>();int cols=28,rows=24;
+        var verts=new List<Vector3>();var uv=new List<Vector2>();var tris=new List<int>();int cols=56,rows=40;
         for(int y=0;y<=rows;y++)for(int x=0;x<=cols;x++){
-            float u=x/(float)cols,v=y/(float)rows;verts.Add(pos+V((u-.5f)*width,-v*length+v*v*.035f*Mathf.Sin(u*19),.055f*Mathf.Sin(u*31+v*1.2f)+.015f*Mathf.Sin(u*62)-v*v*.13f));uv.Add(new Vector2(u,v));
+            float u=x/(float)cols,v=y/(float)rows;verts.Add(pos+V((u-.5f)*width,-v*length+v*v*.06f*Mathf.Sin(u*9+v*1.7f),(.026f*Mathf.Sin(u*23+Mathf.Sin(u*8)+v*1.4f)+.018f*Mathf.Sin(u*47-v*2))*(.4f+v)-v*v*.085f));uv.Add(new Vector2(u,v));
             if(x<cols&&y<rows){int a=y*(cols+1)+x,b=a+cols+1;tris.AddRange(new[]{a,a+1,b,a+1,b+1,b});}
         }
         Mesh mesh=new Mesh();mesh.SetVertices(verts);mesh.SetUVs(0,uv);mesh.SetTriangles(tris,0);mesh.RecalculateNormals();AssetDatabase.CreateAsset(mesh,root+"/Cloth_"+(meshId++)+".asset");
@@ -298,11 +298,12 @@ public static class StudioBuilder {
         PlayerSettings.companyName="Night Studio";PlayerSettings.productName="Unfinished Study";PlayerSettings.defaultScreenWidth=1440;PlayerSettings.defaultScreenHeight=900;PlayerSettings.fullScreenMode=FullScreenMode.Windowed;PlayerSettings.runInBackground=false;PlayerSettings.colorSpace=ColorSpace.Linear;
         PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone,ScriptingImplementation.Mono2x);
         StudioUpgrade.Apply(game);
+        StudioRealism.Apply(game);
         EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),"Assets/Study/Studio.unity");EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene("Assets/Study/Studio.unity",true)};
         AssetDatabase.SaveAssets();Debug.Log("STUDIO_CREATED");
     }
     public static void BuildMac(){
-        string dest=Path.GetFullPath("../Mac-v3/Unfinished Study.app");
+        string dest=Path.GetFullPath("../Mac-v4/Unfinished Study.app");
         var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{"Assets/Study/Studio.unity"},locationPathName=dest,target=BuildTarget.StandaloneOSX,options=BuildOptions.None});
         Debug.Log("STUDY_BUILD: "+report.summary.result);if(report.summary.result!=BuildResult.Succeeded)throw new System.Exception("Build failed");
     }

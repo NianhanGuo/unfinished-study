@@ -12,10 +12,10 @@ public class StudyGame : MonoBehaviour {
  public bool Marking{get;private set;} public float Lower=>lower;
  public static StudyGame Instance;
  float yaw,pitch,lower,endTime,footTime,startTime,flashTime,lastProgress,black;bool lightsOn,ruined;int lookedAt=-1;
- AudioSource pencil,room;GUIStyle small,label,heading,large,serifSmall;Texture2D pixel;readonly Color ivory=new Color(.84f,.81f,.71f),ochre=new Color(.81f,.64f,.37f);
+ AudioSource pencil,room;GUIStyle small,label,heading,large,serifSmall,story,titleStyle;Texture2D pixel,titleShade;readonly Color ivory=new Color(.84f,.81f,.71f),ochre=new Color(.68f,.34f,.24f);
  void Awake(){Instance=this;}
  void Start(){
-  pixel=Texture2D.whiteTexture;yaw=body.transform.eulerAngles.y;artwork.Initialize();
+  pixel=Texture2D.whiteTexture;titleShade=new Texture2D(256,1,TextureFormat.RGBA32,false);for(int i=0;i<256;i++)titleShade.SetPixel(i,0,new Color(.006f,.008f,.009f,.96f*Mathf.Pow(1-i/255f,.72f)));titleShade.wrapMode=TextureWrapMode.Clamp;titleShade.Apply();yaw=body.transform.eulerAngles.y;artwork.Initialize();
   pencil=gameObject.AddComponent<AudioSource>();pencil.clip=pencilClip;pencil.loop=true;pencil.volume=0;pencil.Play();
   room=gameObject.AddComponent<AudioSource>();room.clip=humClip;room.loop=true;room.volume=.08f;room.Play();
   foreach(var s in skeletons)s.Init(this);StudyNavigation.Build();Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
@@ -38,11 +38,12 @@ public class StudyGame : MonoBehaviour {
  void Update(){
   if(Input.GetKeyDown(KeyCode.Escape)){if(phase==Phase.Playing)Pause();else if(phase==Phase.Paused)StartStudy();}
   if(phase==Phase.Title){
-   eye.fieldOfView=54;eye.transform.localRotation=Quaternion.Euler(5+Mathf.Sin(Time.time*.24f)*.6f,-20+Mathf.Sin(Time.time*.13f)*1.4f,0);headlamp.intensity=1.5f;
-   board.localPosition=new Vector3(.24f,-.43f,.62f);board.localRotation=Quaternion.Euler(-43,0,-12);
+   eye.fieldOfView=51;eye.transform.localRotation=Quaternion.Euler(4+Mathf.Sin(Time.time*.19f)*.3f,-18+Mathf.Sin(Time.time*.11f)*.5f,0);headlamp.intensity=1.2f*(1-.12f*Mathf.Pow(Mathf.Max(0,Mathf.Sin(Time.time*.71f)),28));
+   board.localPosition=new Vector3(.27f,-.52f,.64f);board.localRotation=Quaternion.Euler(-43,0,-12);
    if(Input.GetKeyDown(KeyCode.Return))Enter();return;
   }
-  if(phase==Phase.Entering){float t=Mathf.Clamp01((Time.time-startTime)/1.5f);eye.fieldOfView=Mathf.Lerp(54,66,t);eye.transform.localRotation=Quaternion.Euler(Mathf.Lerp(5,pitch,t),Mathf.Lerp(-20,0,t),0);headlamp.intensity=Mathf.Lerp(1.5f,3.2f,t);if(t>=1)StartStudy();return;}
+  if(phase==Phase.Entering){float t=Mathf.Clamp01((Time.time-startTime)/3.6f);float move=Mathf.SmoothStep(0,1,Mathf.Clamp01((t-.25f)/.75f));eye.fieldOfView=Mathf.Lerp(51,66,move);eye.transform.localRotation=Quaternion.Euler(Mathf.Lerp(4,pitch,move),Mathf.Lerp(-18,0,move),0);headlamp.intensity=Mathf.Lerp(1.2f,3.2f,move);if(t>=1||Input.GetKeyDown(KeyCode.Return))StartStudy();return;}
+
   if(phase==Phase.Won||phase==Phase.Lost){Ending();return;}
   if(phase!=Phase.Playing)return;
   eye.fieldOfView=66;elapsed+=Time.deltaTime;
@@ -78,31 +79,44 @@ public class StudyGame : MonoBehaviour {
    board.localRotation=Quaternion.Euler(-67,0,-3-Mathf.Min(t*8,9));black=Mathf.Clamp01((t-.7f)/.55f);
   }else{
    lower=Mathf.MoveTowards(lower,0,Time.deltaTime*.8f);board.localPosition=Vector3.Lerp(new Vector3(.12f,-.58f,.53f),new Vector3(-.04f,.005f,.66f),lower);eye.transform.localRotation=Quaternion.Euler(Mathf.Lerp(pitch,49,lower),0,0);
-   if(t>.75f&&!lightsOn){lightsOn=true;foreach(var l in ceilingLights)l.intensity=1.35f;RenderSettings.ambientLight=new Color(.18f,.2f,.18f);RenderSettings.fogDensity=.018f;headlamp.intensity=.3f;}
+   if(t>.75f&&!lightsOn){lightsOn=true;RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;foreach(var l in ceilingLights)l.intensity=1.35f;RenderSettings.ambientLight=new Color(.18f,.2f,.18f);RenderSettings.fogDensity=.018f;headlamp.intensity=.3f;}
   }
   if(t>2&&Input.GetKeyDown(KeyCode.R))SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
  }
- void Styles(){if(small!=null)return;small=new GUIStyle(GUI.skin.label){fontSize=17};small.normal.textColor=ivory;label=new GUIStyle(small){fontSize=23};heading=new GUIStyle(small){fontSize=30,font=serif};large=new GUIStyle(heading){fontSize=83};serifSmall=new GUIStyle(heading){fontSize=23,fontStyle=FontStyle.Italic};}
+ void Styles(){if(small!=null)return;small=new GUIStyle(GUI.skin.label){fontSize=17};small.normal.textColor=ivory;label=new GUIStyle(small){fontSize=23};heading=new GUIStyle(small){fontSize=30,font=serif};large=new GUIStyle(heading){fontSize=83};serifSmall=new GUIStyle(heading){fontSize=23,fontStyle=FontStyle.Italic};story=new GUIStyle(label){fontSize=23,wordWrap=true};titleStyle=new GUIStyle(large){fontSize=87};}
  void Fill(Rect r,Color c){GUI.color=c;GUI.DrawTexture(r,pixel);GUI.color=Color.white;}
  void Text(float x,float y,float w,float h,string s,GUIStyle st){GUI.Label(new Rect(x,y,w,h),s,st);}
  void Line(Vector2 a,Vector2 b,float width,Color color){Matrix4x4 old=GUI.matrix;GUIUtility.RotateAroundPivot(Mathf.Atan2(b.y-a.y,b.x-a.x)*Mathf.Rad2Deg,a);Fill(new Rect(a.x,a.y,Vector2.Distance(a,b),width),color);GUI.matrix=old;}
  void Ring(Vector2 pos,float radius,float amount,Color color){int n=64;for(int i=0;i<Mathf.CeilToInt(n*amount);i++){float a=i*2*Mathf.PI/n-Mathf.PI/2,b=(i+1)*2*Mathf.PI/n-Mathf.PI/2;Line(pos+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*radius,pos+new Vector2(Mathf.Cos(b),Mathf.Sin(b))*radius,2,color);}}
- bool Button(float x,float y,float w,string s){Rect r=new Rect(x,y,w,52);bool hover=r.Contains(Event.current.mousePosition);Fill(r,new Color(.7f,.64f,.48f,hover?.25f:.12f));Fill(new Rect(x,y+51,w,1),ochre);Text(x+18,y+12,w-25,36,s,label);return GUI.Button(r,"",GUIStyle.none);}
+ bool Button(float x,float y,float w,string s){Rect r=new Rect(x,y,w,52);bool hover=r.Contains(Event.current.mousePosition);Fill(r,new Color(.12f,.08f,.065f,hover?.8f:.42f));Fill(new Rect(x,y,3,52),ochre);Fill(new Rect(x,y+51,w,1),new Color(.62f,.45f,.32f,hover?.8f:.28f));Text(x+18,y+12,w-25,36,s,label);return GUI.Button(r,"",GUIStyle.none);}
  void Key(float x,float y,string key,string action){Fill(new Rect(x,y,80,35),new Color(.84f,.81f,.71f,.1f));Text(x+8,y+5,75,30,key,small);Text(x+96,y+4,400,36,action,small);}
  void Card(float x,float y,int index,bool complete,float scale=1){var tex=complete?artwork.finished[index]:artwork.Pages[index];Fill(new Rect(x+8,y+12,245*scale,330*scale),new Color(0,0,0,.55f));GUI.DrawTexture(new Rect(x,y,245*scale,330*scale),tex,ScaleMode.StretchToFill);}
  void OnGUI(){
   if(!artwork||artwork.Pages==null)return;Styles();float uiScale=Mathf.Min(Screen.width/1440f,Screen.height/900f);GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1440*uiScale)/2,(Screen.height-900*uiScale)/2,0),Quaternion.identity,new Vector3(uiScale,uiScale,1));
   if(phase==Phase.Title){
-   for(int i=0;i<30;i++)Fill(new Rect(i*32,0,32,900),new Color(.009f,.017f,.018f,.88f*(1-i/30f)));
-   Text(80,76,700,30,"N I G H T   S T U D I O       /       0 2 : 1 7   A M",small);
-   Text(74,200,690,215,"Unfinished\nStudy",large);Line(new Vector2(80,432),new Vector2(480,432),1,new Color(.65f,.5f,.3f,.55f));
-   Text(82,464,700,60,"They only move when the light leaves.",serifSmall);
-   Text(82,535,600,74,"Observe. Remember. Draw.\nFinish three studies before they reach you.",label);
-   if(Button(82,663,470,"ENTER THE STUDIO    [RETURN]"))Enter();
-   Text(83,792,620,60,"Headphones recommended.\nWASD to move · Mouse to look · Hold SPACE to draw",small);
-  }else if(phase==Phase.Playing||phase==Phase.Entering){
+   GUI.DrawTexture(new Rect(0,0,1232,900),titleShade);
+   Fill(new Rect(0,0,1440,24),Color.black);Fill(new Rect(0,872,1440,28),Color.black);
+   Text(88,59,760,30,"R I S D   /   E F S   D R A W I N G",small);
+   GUI.color=ochre;Text(1150,60,270,35,"02:00 AM",heading);GUI.color=Color.white;
+   Text(1062,101,365,26,"THE NIGHT BEFORE IT'S DUE",small);
+   GUI.color=new Color(.23f,.12f,.09f,.8f);Text(86,177,810,222,"UNFINISHED\nSTUDY",titleStyle);GUI.color=Color.white;
+   Text(82,174,810,222,"UNFINISHED\nSTUDY",titleStyle);
+   Line(new Vector2(89,416),new Vector2(592,416),1,new Color(.63f,.37f,.24f,.55f));
+   Text(90,450,680,155,"You're a RISD student.\nYou put off your EFS drawing homework.\nNow it's 2:00 AM, the night before it's due.\nThree drawings. An empty studio.",story);
+   GUI.color=new Color(.72f,.57f,.45f);Text(91,624,730,45,"Keep them in the light.",serifSmall);GUI.color=Color.white;
+   if(Button(90,702,545,"FINISH THE HOMEWORK   [ENTER]"))Enter();
+   if(GUI.Button(new Rect(91,774,260,30),"LEAVE THE STUDIO",small))Application.Quit();
+   Text(90,826,880,28,"WASD  move     /     MOUSE  look     /     HOLD SPACE  draw",small);
+   // Sparse charcoal registration marks, rather than a clean software frame.
+   for(int i=0;i<9;i++){float x=1114+i*11;Line(new Vector2(x,789),new Vector2(x-3,814+(i%3)*3),i%3==0?2:1,new Color(.63f,.52f,.4f,.25f));}
+   Text(1096,740,350,30,"03 STUDIES / 00 COMPLETE",small);
+  }else if(phase==Phase.Entering){
+   float t=Mathf.Clamp01((Time.time-startTime)/3.6f);float alpha=(1-Mathf.SmoothStep(.35f,.94f,t));
+   Fill(new Rect(0,0,1440,900),new Color(.003f,.004f,.005f,alpha*.95f));Fill(new Rect(0,0,1440,57*(1-t)),Color.black);Fill(new Rect(0,900-57*(1-t),1440,57*(1-t)),Color.black);
+   GUI.color=new Color(ivory.r,ivory.g,ivory.b,alpha);Text(94,359,1050,85,"You said you would start earlier.",heading);Text(96,420,1050,60,"2:00 AM.  Just finish the drawings.",serifSmall);Text(96,810,700,30,"ENTER TO SKIP",small);GUI.color=Color.white;
+  }else if(phase==Phase.Playing){
    float uiAlpha=elapsed<60||drawing?1:.55f;
-   Fill(new Rect(36,32,310,152),new Color(.015f,.025f,.026f,.72f*uiAlpha));Text(55,45,310,30,"TONIGHT'S STUDIES",small);
+   Fill(new Rect(36,32,310,152),new Color(.009f,.012f,.013f,.60f*uiAlpha));Text(55,45,310,30,"EFS / DUE THIS MORNING",small);
    for(int i=0;i<3;i++){
     float y=82+i*31;bool active=selected==i;Color c=active?ochre:ivory;
     Text(55,y,255,28,(i+1).ToString("00")+"   "+new[]{"SUSPENDED FIGURE","REACHING FIGURE","PLASTER & PEARS"}[i],small);
@@ -123,14 +137,14 @@ public class StudyGame : MonoBehaviour {
     }
    }
    if(drawing&&selected>=0){
-    Fill(new Rect(1030,545,370,220),new Color(.012f,.022f,.024f,.88f));Text(1051,563,330,35,"STUDY "+(selected+1).ToString("00"),heading);
+    Fill(new Rect(1030,545,370,220),new Color(.01f,.012f,.012f,.86f));Text(1051,563,330,35,"STUDY "+(selected+1).ToString("00"),heading);
     Text(1051,609,330,38,artwork.Stage(subjects[selected].progress)+"   "+Mathf.FloorToInt(subjects[selected].progress*100)+"%",label);
     Fill(new Rect(1051,655,325,7),new Color(.6f,.6f,.5f,.2f));Fill(new Rect(1051,655,325*subjects[selected].progress,7),ochre);
     Text(1051,681,330,30,"MEMORY   "+memory.ToString("0.0")+" s",small);
     for(int j=0;j<5;j++)Fill(new Rect(1051+j*66,719,56,5),j<memory?ochre:new Color(.5f,.5f,.45f,.2f));
    }
    string hint=tutorial==0?"01   AIM YOUR LIGHT AT THE SKELETON AND KEEP LOOKING":drawing?(memory>0?"HOLD SPACE TO KEEP DRAWING · RELEASE TO LOOK UP":"MEMORY EMPTY — RELEASE SPACE AND OBSERVE AGAIN"):selected>=0&&subjects[selected].progress>=1?"STUDY COMPLETE · FIND THE NEXT NUMBERED SUBJECT":memory>0?"FORM REMEMBERED — HOLD SPACE TO DRAW":"LOOK AT A SUBJECT UNTIL THE CIRCLE FILLS";
-   Fill(new Rect(250,811,940,52),new Color(.012f,.022f,.023f,.85f));Text(272,826,940,36,hint,small);
+   Fill(new Rect(250,811,940,52),new Color(.009f,.01f,.011f,.82f));Text(272,826,940,36,hint,small);
    if(tutorial==2&&!drawing)Text(440,750,900,40,"Listen. The wheels move when you lower your eyes.",serifSmall);
   }else if(phase==Phase.Paused){
    Fill(new Rect(0,0,1440,900),new Color(.01f,.02f,.02f,.85f));Text(90,170,1000,120,"Hold your breath.",large);

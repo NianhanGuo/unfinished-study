@@ -1,0 +1,19 @@
+PASS Measured adult body-to-skull height ratio: 7.52 heads (expected 7 to 8)
+PASS Writing hand remains on the right side of the charcoal tip (no mirrored import)
+PASS Supporting left palm sits outside the left board edge
+PASS Left thumb rests on the front; supporting fingers wrap behind the board
+PASS Title entry transition starts the playable study
+PASS Aiming at the marked subject fills the observation ring and stores memory
+PASS Headlamp freezes the skeleton
+PASS Opaque objects block the freezing light
+PASS Drawing animates the hand along actual stroke coordinates
+PASS Holding draw advances progress
+PASS Lowering the headlamp releases the skeleton
+PASS Visible charcoal pixels appear during the first drawing interval
+PASS Memory exhaustion stops drawing and requests another observation
+PASS Looking up restores drawing memory
+PASS Pursuit routes around the still-life table
+PASS A completed subject continues pursuing
+PASS Final stroke triggers the delayed ceiling-light reveal
+PASS Contact triggers the hand-grab failure sequence
+PASS Edited recording assets are assigned to all sound roles
