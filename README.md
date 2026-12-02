@@ -52,6 +52,8 @@ In the pause menu, the **small notebook icon beside Controls** reopens the curre
 
 ## Latest changes
 
+- v0.8.2 replaces the sharp instruction-page scratch with short, softened paper-open and paper-close recordings in both chapters. Buttons and volume ticks are about 3 dB louder; master-volume settings remain unchanged. Mouse and keyboard navigation share the same cues.
+
 - v0.8.1 removes animated film grain, bypasses screen-space contact shading on the rotating cover, and replaces the chapter-card glyph lettering with complete brush-painted words. Selected cards use brighter ink, a thicker border, and a scratch underline.
 - Movement-driven camera motion: idle breathing and walking sway in both chapters, plus sprint and crouched movement in Design. Crouching changes camera height smoothly. Drawing and working reduce motion; paused and notebook views remain steady.
 - Current scene screenshots for both chapter cards, without baked film grain.
@@ -90,6 +92,6 @@ Concept, creative direction, playtest feedback, and iteration decisions are by N
 
 Asset-specific notices are retained in [`Assets/StreamingAssets`](Assets/StreamingAssets) and source folders. Historical development notes may use Chinese; the README files are in English.
 
-Interface audio uses **Kenney's [Interface Sounds](https://kenney.nl/assets/interface-sounds)** under **CC0**. The original license and file mapping are in [`Assets/Study/Resources/UIAudio`](Assets/Study/Resources/UIAudio). Other assets retain their own licenses; this repository does not assign a blanket public-domain license to all content.
+Interface clicks use **Kenney's [Interface Sounds](https://kenney.nl/assets/interface-sounds)** under **CC0**. Soft instruction-page cues are edited from **laleksic's [Various Sound Effects](https://opengameart.org/content/various-sound-effects)**, also CC0. The original license and file mapping are in [`Assets/Study/Resources/UIAudio`](Assets/Study/Resources/UIAudio). Other assets retain their own licenses; this repository does not assign a blanket public-domain license to all content.
 
 Content includes blood, distorted bodies, violence, loud sounds, and jump scares.

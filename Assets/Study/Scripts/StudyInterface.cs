@@ -38,10 +38,10 @@ public static class StudyInterface {
  }
  public static void Heading(Rect r,string text,int size=82,float verticalStretch=1){Styles();heading.fontSize=size;if(!StudyHandPaintedUI.Word(new Rect(r.x,r.y,r.width,Mathf.Min(r.height,size*1.32f)),text,Color.white,verticalStretch))StudyLettering.Draw(r,text,size,StudyLettering.MenuInk);}
  public static void Label(Rect r,string text,bool secondary=false){Styles();StudyLettering.Draw(r,text,secondary?17:24,secondary?StudyLettering.MutedInk:StudyLettering.MenuInk);}
- public static bool Button(Rect r,string text,bool selected=false,float verticalStretch=1){
+ public static bool Button(Rect r,string text,bool selected=false,float verticalStretch=1,bool playSound=true){
   Styles();r=StudyHandPaintedUI.ButtonBounds(r,text);bool hover=r.Contains(Event.current.mousePosition)||selected;
   StudyHandPaintedUI.ButtonArt(r,text,hover,hover&&Input.GetMouseButton(0),verticalStretch);
-  bool clicked=GUI.Button(r,GUIContent.none,GUIStyle.none);if(clicked)StudyUISound.Play(text);return clicked;
+  bool clicked=GUI.Button(r,GUIContent.none,GUIStyle.none);if(clicked&&playSound)StudyUISound.Play(text);return clicked;
  }
  public static void Volume(Rect r){
   Styles();Label(new Rect(r.x,r.y,r.width,26),"VOLUME",true);
@@ -65,22 +65,22 @@ public sealed class StudyPauseMenu {
  public bool NotesOpen {get;private set;}
  int selected;
  public void Reset(){ControlsOpen=false;NotesOpen=false;selected=0;}
- public bool Back(){if(NotesOpen){NotesOpen=false;selected=2;return true;}if(!ControlsOpen)return false;ControlsOpen=false;selected=1;return true;}
- public void ShowControls(){ControlsOpen=true;NotesOpen=false;}
- public void ShowAssignmentNote(){NotesOpen=true;ControlsOpen=false;}
- public Command Activate(int index){StudyUISound.Play(index==2?"NOTES":index==3?"ASSIGNMENTS":"CLICK");if(index==0)return Command.Resume;if(index==1){ShowControls();return Command.None;}if(index==2){ShowAssignmentNote();return Command.None;}return Command.Assignments;}
+ public bool Back(){if(NotesOpen){NotesOpen=false;selected=2;StudyUISound.Play("NOTE_CLOSE");return true;}if(!ControlsOpen)return false;ControlsOpen=false;selected=1;StudyUISound.Play("NOTE_CLOSE");return true;}
+ public void ShowControls(){ControlsOpen=true;NotesOpen=false;StudyUISound.Play("NOTE_OPEN");}
+ public void ShowAssignmentNote(){NotesOpen=true;ControlsOpen=false;StudyUISound.Play("NOTE_OPEN");}
+ public Command Activate(int index){if(index==1){ShowControls();return Command.None;}if(index==2){ShowAssignmentNote();return Command.None;}StudyUISound.Play(index==3?"ASSIGNMENTS":"CLICK");return index==0?Command.Resume:Command.Assignments;}
  public Command Draw(bool design){
   if(NotesOpen){if(StudyAssignmentNote.Draw(design,true)==StudyAssignmentNote.Command.Back)Back();if(Event.current.type==EventType.KeyDown&&(Event.current.keyCode==KeyCode.Return||Event.current.keyCode==KeyCode.KeypadEnter)){Back();Event.current.Use();}return Command.None;}
   StudyInterface.Background();StudyInterface.Label(new Rect(112,138,550,30),design?"DESIGN":"DRAWING",true);
   StudyInterface.Heading(new Rect(106,180,650,110),ControlsOpen?"Controls":"Paused",82,1.15f);
   if(ControlsOpen){
-   StudyInterface.Controls(design);if(StudyInterface.Button(new Rect(112,665,520,60),"BACK")){Back();}
+   StudyInterface.Controls(design);if(StudyInterface.Button(new Rect(112,665,520,60),"BACK",playSound:false)){Back();}
    StudyInterface.Label(new Rect(112,788,500,32),"ESC  ·  Back",true);return Command.None;
   }
   var e=Event.current;
   if(e.type==EventType.KeyDown){if(e.keyCode==KeyCode.UpArrow){selected=(selected+3)%4;e.Use();}else if(e.keyCode==KeyCode.DownArrow){selected=(selected+1)%4;e.Use();}else if(e.keyCode==KeyCode.Return||e.keyCode==KeyCode.KeypadEnter){e.Use();return Activate(selected);}}
   string[] labels={"RESUME","CONTROLS","ASSIGNMENTS"};int[] actions={0,1,3};
-  for(int i=0;i<labels.Length;i++){var r=StudyHandPaintedUI.ButtonBounds(new Rect(112,330+i*69,i==1?410:520,59),labels[i]);if(e.type==EventType.MouseMove&&r.Contains(e.mousePosition))selected=actions[i];if(StudyInterface.Button(r,labels[i],selected==actions[i],1.15f))return Activate(actions[i]);}
+  for(int i=0;i<labels.Length;i++){var r=StudyHandPaintedUI.ButtonBounds(new Rect(112,330+i*69,i==1?410:520,59),labels[i]);if(e.type==EventType.MouseMove&&r.Contains(e.mousePosition))selected=actions[i];if(StudyInterface.Button(r,labels[i],selected==actions[i],1.15f,playSound:false))return Activate(actions[i]);}
   var noteRect=new Rect(568,398,60,60);bool noteHover=noteRect.Contains(e.mousePosition)||selected==2;
   if(e.type==EventType.MouseMove&&noteRect.Contains(e.mousePosition))selected=2;
   var ink=GUI.color;GUI.color=noteHover?new Color(.83f,.35f,.28f):new Color(.69f,.59f,.52f);

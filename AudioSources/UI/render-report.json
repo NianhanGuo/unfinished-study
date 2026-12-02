@@ -1,0 +1,14 @@
+{
+  "PaperOpen": {
+    "seconds": 0.345,
+    "peak_dbfs": -6.02,
+    "rms_dbfs": -18.87,
+    "energy_above_4khz_percent": 0.0
+  },
+  "PaperClose": {
+    "seconds": 0.33,
+    "peak_dbfs": -6.02,
+    "rms_dbfs": -19.83,
+    "energy_above_4khz_percent": 0.0
+  }
+}

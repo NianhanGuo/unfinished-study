@@ -12,10 +12,10 @@ public static class StudyAssignmentNote {
   Icon(icon,195,y+14);Text(206,y-14,64,26,number,17);Text(290,y,465,34,heading,25);Rule(290,y+37,230);Text(290,y+48,465,102,body,22);
  }
  static void Key(float y,string binding,string action){StudyHandPaintedUI.KeyRow(new Rect(875,y,170,29),binding);StudyNoteLettering.Draw(new Rect(1048,y+2,220,34),action,19,false);}
- static bool Button(Rect r,string caption){
+ static bool Button(Rect r,string caption,bool playSound=true){
   bool hover=r.Contains(Event.current.mousePosition);Text(r.x+14,r.y+8,r.width-28,r.height-12,caption,27);Rule(r.x+9,r.yMax-4,r.width-18);
   if(hover)StudySymbols.Stroke(new Vector2(r.x-12,r.y+20),new Vector2(r.x+1,r.y+25),red,2);
-  bool clicked=GUI.Button(r,GUIContent.none,GUIStyle.none);if(clicked)StudyUISound.Play(caption);return clicked;
+  bool clicked=GUI.Button(r,GUIContent.none,GUIStyle.none);if(clicked&&playSound)StudyUISound.Play(caption);return clicked;
  }
  public static Command Draw(bool design,bool review=false){
   StudyInterface.Fill(new Rect(0,0,1440,900),new Color(.009f,.013f,.012f,.76f));
@@ -43,7 +43,7 @@ public static class StudyAssignmentNote {
    Text(874,680,380,32,"LET GO TO LOOK UP.",21);
   }
   Text(209,786,690,26,"ESC pauses. Use the notebook icon to read this again.",16);
-  if(review){if(Button(new Rect(1035,745,220,51),"BACK"))return Command.Back;}
+  if(review){if(Button(new Rect(1035,745,220,51),"BACK",false))return Command.Back;}
   else{
    if(Button(new Rect(204,737,165,43),"BACK"))return Command.Back;
    if(Button(new Rect(1035,745,220,51),"BEGIN"))return Command.Begin;
